@@ -86,18 +86,23 @@ async function MetricsSection() {
   ]
 
   return (
-    <div className="flex gap-10 flex-wrap">
-      {cards.map(card => (
-        <div key={card.label}>
-          <div
-            className="text-[42px] font-bold leading-none tracking-tight"
-            style={{ color: card.accent }}
-          >
-            {card.value}
-          </div>
-          <div className="label-section mt-2">{card.label}</div>
-          <div className="text-[12px] mt-1.5" style={{ color: 'var(--text-muted)' }}>
-            {card.sub}
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-0">
+      {cards.map((card, idx) => (
+        <div 
+          key={card.label}
+          className={`flex flex-col ${idx > 0 ? 'lg:border-l lg:border-[var(--border-card)] lg:pl-10' : ''}`}
+        >
+          <span className="label-section mb-2">{card.label}</span>
+          <div className="flex items-baseline gap-3 flex-wrap">
+            <span
+              className="text-[40px] font-bold leading-[1.2] tracking-tight"
+              style={{ color: card.accent }}
+            >
+              {card.value}
+            </span>
+            <span className="text-[12px] flex items-center" style={{ color: 'var(--text-muted)' }}>
+              {card.sub}
+            </span>
           </div>
         </div>
       ))}
@@ -231,12 +236,26 @@ async function RecentLeadsSection() {
 
       {leads.length === 0 ? (
         <div
-          className="px-5 py-8 text-center"
+          className="flex flex-col items-center justify-center py-16 text-center"
           style={{ backgroundColor: 'var(--bg-card)' }}
         >
-          <p className="text-[13px]" style={{ color: 'var(--text-muted)' }}>Belum ada lead.</p>
-          <p className="text-[12px] mt-1" style={{ color: 'var(--text-faint)' }}>
-            Buka pipeline Otomotif atau Agensi untuk tambah lead pertama.
+          {/* Progress dots */}
+          <div className="flex flex-col items-center mb-6">
+            <div className="flex gap-[5px] justify-center items-center mb-3">
+              <div className="w-[5px] h-[5px] rounded-full" style={{ backgroundColor: 'var(--gold)' }}></div>
+              <div className="w-[5px] h-[5px] rounded-full border" style={{ borderColor: 'var(--border-focus)' }}></div>
+              <div className="w-[5px] h-[5px] rounded-full border" style={{ borderColor: 'var(--border-focus)' }}></div>
+              <div className="w-[5px] h-[5px] rounded-full border" style={{ borderColor: 'var(--border-focus)' }}></div>
+              <div className="w-[5px] h-[5px] rounded-full border" style={{ borderColor: 'var(--border-focus)' }}></div>
+            </div>
+            <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>Pipeline siap.</span>
+          </div>
+
+          <h3 className="text-[20px] font-bold tracking-tight mb-2" style={{ color: 'var(--text-primary)' }}>
+            Belum ada lead.
+          </h3>
+          <p className="text-[13px] max-w-[300px] leading-[1.6]" style={{ color: 'var(--text-muted)' }}>
+            Tambahkan prospek ke salah satu pipeline. Lacak setiap tahap dari pertama kontak hingga closing deal.
           </p>
         </div>
       ) : (
@@ -244,7 +263,7 @@ async function RecentLeadsSection() {
           {leads.map((lead, idx) => (
             <div
               key={lead.id}
-              className="px-5 py-3 flex items-center gap-4 transition-colors cursor-pointer hover:bg-[var(--bg-hover)]"
+              className="px-5 h-[44px] flex items-center gap-4 transition-colors cursor-pointer hover:bg-[var(--bg-hover)]"
               style={{
                 borderTop: idx > 0 ? '1px solid var(--border-card)' : undefined,
               }}
@@ -297,7 +316,7 @@ export default function DashboardPage() {
     <div className="flex flex-col min-h-screen">
       <Header title="Dashboard" showAddButton />
 
-      <div className="flex-1 px-8 py-8 space-y-8 max-w-[1200px]">
+      <div className="flex-1 px-4 md:px-8 py-5 md:py-8 space-y-6 md:space-y-8 max-w-[1200px] w-full mx-auto">
         {/* Metrics */}
         <section>
           <Suspense fallback={<MetricsSkeleton />}>
