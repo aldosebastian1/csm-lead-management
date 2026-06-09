@@ -142,7 +142,6 @@ export default function KanbanBoard({ data, pipelineSlug }: KanbanBoardProps) {
         <EditLeadModal
           deal={editDeal.deal}
           contact={editDeal.contact}
-          pipelineColor={pipeline.color}
           pipelineSlug={pipelineSlug}
           isOtomotif={isOtomotif}
           onClose={() => setEditDeal(null)}
