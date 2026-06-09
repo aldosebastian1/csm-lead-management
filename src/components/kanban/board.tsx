@@ -2,19 +2,24 @@
 
 import { useState, useCallback } from 'react'
 import {
-  DndContext,
-  DragOverlay,
-  PointerSensor,
-  useSensor,
-  useSensors,
-  type DragStartEvent,
-  type DragEndEvent,
+  DndContext, DragOverlay, PointerSensor, useSensor, useSensors,
+  type DragStartEvent, type DragEndEvent,
 } from '@dnd-kit/core'
 import { moveDeal } from '@/lib/actions/kanban'
 import type { KanbanData, KanbanDeal } from '@/lib/data/kanban'
 import KanbanColumn from './column'
 import KanbanCard from './card'
 import AddLeadModal from './add-lead-modal'
+import LeadDetailPanel from '@/components/lead/detail-panel'
+import EditLeadModal from '@/components/lead/edit-lead-modal'
+
+interface ContactForEdit {
+  id:    string
+  nama:  string
+  phone: string
+  email: string | null
+  alamat: string | null
+}
 
 interface KanbanBoardProps {
   data:         KanbanData
@@ -24,68 +29,55 @@ interface KanbanBoardProps {
 export default function KanbanBoard({ data, pipelineSlug }: KanbanBoardProps) {
   const { pipeline, stages } = data
 
-  // Local optimistic state for deals
   const [dealsByStage, setDealsByStage] = useState(data.dealsByStage)
   const [activeDeal,   setActiveDeal]   = useState<KanbanDeal | null>(null)
-  const [showModal,    setShowModal]    = useState(false)
-  const [selectedDeal, setSelectedDeal] = useState<KanbanDeal | null>(null)
+  const [showAdd,      setShowAdd]      = useState(false)
+  const [detailDeal,   setDetailDeal]   = useState<KanbanDeal | null>(null)
+  const [editDeal,     setEditDeal]     = useState<{ deal: KanbanDeal; contact: ContactForEdit } | null>(null)
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } })
   )
 
   function handleDragStart(event: DragStartEvent) {
-    const deal = event.active.data.current?.deal as KanbanDeal
-    setActiveDeal(deal)
+    setActiveDeal(event.active.data.current?.deal as KanbanDeal)
   }
 
   async function handleDragEnd(event: DragEndEvent) {
     setActiveDeal(null)
     const { active, over } = event
-    if (!over || active.id === over.id) return
-
-    const deal      = active.data.current?.deal as KanbanDeal
+    if (!over) return
+    const deal       = active.data.current?.deal as KanbanDeal
     const newStageId = over.id as string
-
-    // Skip if same stage
     if (deal.stage_id === newStageId) return
 
-    // Optimistic update
     setDealsByStage(prev => {
       const next = { ...prev }
-      // Remove from old stage
       next[deal.stage_id] = next[deal.stage_id].filter(d => d.id !== deal.id)
-      // Add to new stage
-      const updated = { ...deal, stage_id: newStageId }
-      next[newStageId] = [updated, ...(next[newStageId] ?? [])]
+      next[newStageId]    = [{ ...deal, stage_id: newStageId }, ...(next[newStageId] ?? [])]
       return next
     })
 
-    // Persist to DB
     try {
       await moveDeal(deal.id, newStageId, pipelineSlug)
     } catch {
-      // Rollback on error
       setDealsByStage(data.dealsByStage)
     }
   }
 
   const handleCardClick = useCallback((deal: KanbanDeal) => {
-    setSelectedDeal(deal)
-    // Week 4: open Lead Detail panel
-    // For now, show quick info
-    console.log('Lead clicked:', deal)
+    setDetailDeal(deal)
   }, [])
+
+  // Find stage name for detail panel
+  const detailStage = stages.find(s => s.id === detailDeal?.stage_id)
+  const isOtomotif  = pipeline.name.toLowerCase().includes('otomotif')
 
   return (
     <>
       {/* Kanban board */}
-      <DndContext
-        sensors={sensors}
-        onDragStart={handleDragStart}
-        onDragEnd={handleDragEnd}
-      >
-        <div className="flex gap-3 pb-4 overflow-x-auto" style={{ minWidth: 'max-content' }}>
+      <DndContext sensors={sensors} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
+        <div className="flex gap-3 pb-4" style={{ minWidth: 'max-content' }}>
           {stages.map((stage, idx) => (
             <KanbanColumn
               key={stage.id}
@@ -94,12 +86,11 @@ export default function KanbanBoard({ data, pipelineSlug }: KanbanBoardProps) {
               pipelineColor={pipeline.color}
               isLastStage={idx === stages.length - 1}
               onCardClick={handleCardClick}
-              onAddClick={idx === 0 ? () => setShowModal(true) : undefined}
+              onAddClick={idx === 0 ? () => setShowAdd(true) : undefined}
             />
           ))}
         </div>
 
-        {/* Drag overlay — ghost card while dragging */}
         <DragOverlay>
           {activeDeal ? (
             <div style={{ transform: 'rotate(2deg)', opacity: 0.95 }}>
@@ -115,12 +106,41 @@ export default function KanbanBoard({ data, pipelineSlug }: KanbanBoardProps) {
       </DndContext>
 
       {/* Add Lead Modal */}
-      {showModal && (
+      {showAdd && (
         <AddLeadModal
           pipeline={pipeline}
           stages={stages}
           pipelineSlug={pipelineSlug}
-          onClose={() => setShowModal(false)}
+          onClose={() => setShowAdd(false)}
+        />
+      )}
+
+      {/* Lead Detail Panel */}
+      {detailDeal && detailStage && (
+        <LeadDetailPanel
+          deal={detailDeal}
+          pipelineColor={pipeline.color}
+          pipelineName={pipeline.name}
+          pipelineSlug={pipelineSlug}
+          stageName={detailStage.name}
+          onClose={() => setDetailDeal(null)}
+          onEdit={(deal, contact) => {
+            setDetailDeal(null)
+            setEditDeal({ deal, contact })
+          }}
+        />
+      )}
+
+      {/* Edit Lead Modal */}
+      {editDeal && (
+        <EditLeadModal
+          deal={editDeal.deal}
+          contact={editDeal.contact}
+          pipelineColor={pipeline.color}
+          pipelineName={pipeline.name}
+          pipelineSlug={pipelineSlug}
+          isOtomotif={isOtomotif}
+          onClose={() => setEditDeal(null)}
         />
       )}
     </>
