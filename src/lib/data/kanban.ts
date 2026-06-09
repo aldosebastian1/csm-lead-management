@@ -39,8 +39,8 @@ export interface KanbanData {
 }
 
 const PIPELINE_SLUGS: Record<string, string> = {
-  otomotif: 'Otomotif Chery',
-  agensi:   'Agensi Web',
+  otomotif: 'otomotif',
+  agensi:   'agensi',
 }
 
 export async function getKanbanData(slug: string): Promise<KanbanData | null> {
@@ -52,7 +52,8 @@ export async function getKanbanData(slug: string): Promise<KanbanData | null> {
   const { data: pipeline } = await supabase
     .from('pipelines')
     .select('id, name, color, icon')
-    .eq('name', pipelineName)
+    .ilike('name', `%${pipelineName}%`)
+    .limit(1)
     .single()
 
   if (!pipeline) return null
