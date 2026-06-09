@@ -1,5 +1,5 @@
 # 📋 Product Requirements Document (PRD)
-## CRM OmniPipeline - Lead Management System
+## NexLead - Lead Management System
 
 **Version:** 1.0  
 **Date:** June 2026  
@@ -27,7 +27,7 @@
 
 ## Executive Summary
 
-**CRM OmniPipeline** adalah sistem manajemen prospek terpadu yang mengelola dua channel penjualan berbeda (Otomotif Chery dan Agensi Digital Phoenix Stack) dalam satu database terpentralisasi. Sistem ini dirancang untuk **menghilangkan fragmentasi data**, **mengotomatiskan follow-up**, dan **mengidentifikasi peluang cross-sell** antara dua lini bisnis.
+**NexLead** adalah sistem manajemen prospek terpadu yang mengelola dua channel penjualan berbeda (Otomotif Chery dan Agensi Digital Phoenix Stack) dalam satu database terpentralisasi. Sistem ini dirancang untuk **menghilangkan fragmentasi data**, **mengotomatiskan follow-up**, dan **mengidentifikasi peluang cross-sell** antara dua lini bisnis.
 
 ### Key Facts
 - **Primary User:** Bastian (solo business owner)
