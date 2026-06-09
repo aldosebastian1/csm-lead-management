@@ -32,6 +32,7 @@ yarn-error.log*
 
 # env files
 .env*
+!.env.local.example
 
 # vercel
 .vercel
@@ -45,9 +46,3 @@ AGENTS.md
 CLAUDE.md
 prompt.md
 design.md
-ARCHITECTURE.md
-DATABASE_DOCUMENTATION.md
-DEPLOYMENT.md
-PRD.md
-.env.local.example
-download.ps1
