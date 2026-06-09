@@ -3,7 +3,7 @@
 import { Search, Plus, Phone, FileText, X } from 'lucide-react'
 import { useState, useRef, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
-import { useRouter } from 'next/navigation'
+import { useRouter, usePathname } from 'next/navigation'
 
 interface SearchResult {
   type:  'contact' | 'deal'
@@ -37,9 +37,9 @@ export default function Header({ title, showAddButton = false, onAddClick }: Hea
   const [results, setResults] = useState<SearchResult[]>([])
   const [focused, setFocused] = useState(false)
   const [loading, setLoading] = useState(false)
-  const [selIdx,  setSelIdx]  = useState(-1)
-
-  const inputRef    = useRef<HTMLInputElement>(null)
+  const [selIdx, setSelIdx] = useState(-1)
+  const router = useRouter()
+  const pathname = usePathname()
   const containerRef = useRef<HTMLDivElement>(null)
   const debounced   = useDebounce(query, 280)
 
@@ -255,6 +255,7 @@ useEffect(() => {
         <button
           onClick={() => {
             if (onAddClick) onAddClick()
+            else if (pathname === '/dashboard') router.push('/pipeline/otomotif')
             else window.dispatchEvent(new CustomEvent('open-add-lead-modal'))
           }}
           className="flex items-center gap-1.5 h-[28px] px-3 rounded text-[12px] font-medium transition-colors"
