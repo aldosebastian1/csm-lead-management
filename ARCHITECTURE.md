@@ -1,5 +1,5 @@
 # 📐 ARCHITECTURE Document
-## CRM OmniPipeline - System Design & Technical Architecture
+## NexLead - System Design & Technical Architecture
 
 **Version:** 1.0  
 **Last Updated:** June 2026  
@@ -24,7 +24,7 @@
 
 ## System Overview
 
-**CRM OmniPipeline** is a web-based customer relationship management system built with modern cloud-native architecture. The system follows a **3-tier architecture**:
+**NexLead** is a web-based customer relationship management system built with modern cloud-native architecture. The system follows a **3-tier architecture**:
 
 ```
 ┌─────────────────────────────────────────────────┐
