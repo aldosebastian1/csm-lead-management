@@ -223,10 +223,7 @@ async function RecentLeadsSection() {
         <span className="label-section">LEAD TERBARU</span>
         <a
           href="/contacts"
-          className="text-[11px] transition-colors"
-          style={{ color: 'var(--text-inactive)' }}
-          onMouseEnter={e => { (e.currentTarget as HTMLElement).style.color = 'var(--text-secondary)' }}
-          onMouseLeave={e => { (e.currentTarget as HTMLElement).style.color = 'var(--text-inactive)' }}
+          className="text-[11px] transition-colors text-[var(--text-inactive)] hover:text-[var(--text-secondary)]"
         >
           Lihat semua →
         </a>
@@ -247,12 +244,10 @@ async function RecentLeadsSection() {
           {leads.map((lead, idx) => (
             <div
               key={lead.id}
-              className="px-5 py-3 flex items-center gap-4 transition-colors cursor-pointer"
+              className="px-5 py-3 flex items-center gap-4 transition-colors cursor-pointer hover:bg-[var(--bg-hover)]"
               style={{
                 borderTop: idx > 0 ? '1px solid var(--border-card)' : undefined,
               }}
-              onMouseEnter={e => { (e.currentTarget as HTMLElement).style.backgroundColor = 'var(--bg-hover)' }}
-              onMouseLeave={e => { (e.currentTarget as HTMLElement).style.backgroundColor = 'transparent' }}
             >
               {/* Pipeline dot */}
               <div
