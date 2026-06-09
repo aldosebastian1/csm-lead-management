@@ -10,17 +10,19 @@ export interface KanbanStage {
 }
 
 export interface KanbanDeal {
-  id: string
-  title: string
-  value: number
-  contact_nama: string
-  contact_phone: string
-  stage_id: string
-  pipeline_id: string
-  created_at: string
-  last_activity_at: string | null
-  is_won: boolean | null
-  metadata: Record<string, unknown>
+  id:                   string
+  title:                string
+  value:                number
+  contact_id:           string
+  contact_nama:         string
+  contact_phone:        string
+  stage_id:             string
+  pipeline_id:          string
+  created_at:           string
+  last_activity_at:     string | null
+  expected_close_date:  string | null
+  is_won:               boolean | null
+  metadata:             Record<string, unknown>
 }
 
 export interface KanbanPipeline {
@@ -79,17 +81,19 @@ export async function getKanbanData(slug: string): Promise<KanbanData | null> {
 
   deals.forEach(d => {
     const deal: KanbanDeal = {
-      id:               d.id,
-      title:            d.title,
-      value:            Number(d.value) || 0,
-      contact_nama:     d.contact_nama,
-      contact_phone:    d.contact_phone,
-      stage_id:         d.stage_id,
-      pipeline_id:      d.pipeline_id,
-      created_at:       d.created_at,
-      last_activity_at: d.last_activity_at,
-      is_won:           d.is_won,
-      metadata:         (d.deal_metadata as Record<string, unknown>) ?? {},
+      id:                  d.id,
+      title:               d.title,
+      value:               Number(d.value) || 0,
+      contact_id:          d.contact_id,
+      contact_nama:        d.contact_nama,
+      contact_phone:       d.contact_phone,
+      stage_id:            d.stage_id,
+      pipeline_id:         d.pipeline_id,
+      created_at:          d.created_at,
+      last_activity_at:    d.last_activity_at,
+      expected_close_date: d.expected_close_date ?? null,
+      is_won:              d.is_won,
+      metadata:            (d.deal_metadata as Record<string, unknown>) ?? {},
     }
     if (dealsByStage[d.stage_id]) {
       dealsByStage[d.stage_id].push(deal)
