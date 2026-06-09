@@ -6,6 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { X, Loader2 } from 'lucide-react'
 import { addLead } from '@/lib/actions/kanban'
+import { useToast } from '@/components/ui/toast-provider'
 import type { KanbanStage, KanbanPipeline } from '@/lib/data/kanban'
 
 const schema = z.object({
@@ -43,6 +44,7 @@ function isOtomotif(pipeline: KanbanPipeline) {
 export default function AddLeadModal({ pipeline, stages, pipelineSlug, onClose }: AddLeadModalProps) {
   const [isPending, startTransition] = useTransition()
   const [serverError, setServerError] = useState<string | null>(null)
+  const { toast } = useToast()
 
   const firstStage = stages[0]
   const otomotif = isOtomotif(pipeline)
@@ -66,6 +68,7 @@ export default function AddLeadModal({ pipeline, stages, pipelineSlug, onClose }
         pipelineSlug
       )
       if (result.success) {
+        toast(`Lead berhasil ditambahkan ke ${firstStage?.name}`, 'success')
         onClose()
       } else {
         setServerError(result.error ?? 'Gagal menyimpan lead')
