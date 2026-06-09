@@ -291,40 +291,91 @@ export default function LeadDetailPanel({
 
       {/* Panel */}
       <div
-        className="fixed right-0 top-0 h-full z-50 flex flex-col animate-fade-in overflow-hidden"
+        className="fixed right-0 top-0 h-full z-50 flex flex-col animate-fade-in overflow-hidden w-[440px] max-w-[100vw]"
         style={{
-          width: '380px',
           backgroundColor: 'var(--bg-card)',
           borderLeft: '1px solid var(--border-input)',
         }}
       >
         {/* ── Header ── */}
         <div
-          className="flex items-center justify-between px-5 py-4 flex-shrink-0"
+          className="flex items-start justify-between px-7 py-5 flex-shrink-0"
           style={{ borderBottom: '1px solid var(--border-card)' }}
         >
-          <div className="flex items-center gap-2 min-w-0">
-            <div className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ backgroundColor: pipelineColor }} />
-            <span className="text-[13px] font-semibold truncate" style={{ color: 'var(--text-primary)' }}>
+          <div className="flex flex-col min-w-0">
+            <h2 className="text-[16px] font-semibold leading-tight" style={{ color: 'var(--text-primary)' }}>
               {loading ? '...' : contact?.nama ?? deal.contact_nama}
-            </span>
-          </div>
-          <div className="flex items-center gap-2 flex-shrink-0">
-            {contact && (
-              <button
-                onClick={() => onEdit(deal, contact)}
-                className="h-[26px] px-2.5 rounded text-[11px] transition-colors"
-                style={{
-                  backgroundColor: 'var(--bg-hover)',
-                  border:          '1px solid var(--border-card)',
-                  color:           'var(--text-secondary)',
-                }}
-              >
-                Edit
-              </button>
+            </h2>
+            {contact?.business_name && (
+              <p className="text-[12px] mt-0.5" style={{ color: 'var(--text-muted)' }}>
+                {contact.business_name}
+              </p>
             )}
-            <button onClick={onClose} className="p-1 rounded" style={{ color: 'var(--text-inactive)' }}>
-              <X size={14} />
+            <div className="flex flex-wrap gap-1.5 mt-2.5">
+              <span className="text-[10px] px-2 py-0.5 rounded-full inline-flex items-center font-medium" style={{ backgroundColor: 'var(--bg-page)', border: `1px solid ${pipelineColor}4D`, color: pipelineColor }}>
+                {pipelineName}
+              </span>
+              <span className="text-[10px] px-2 py-0.5 rounded-full inline-flex items-center font-medium" style={{ backgroundColor: 'var(--bg-page)', border: '1px solid var(--border-card)', color: 'var(--text-inactive)' }}>
+                {stageName}
+              </span>
+            </div>
+          </div>
+          <button onClick={onClose} className="p-1 rounded -mr-2" style={{ color: 'var(--text-inactive)' }}>
+            <X size={16} />
+          </button>
+        </div>
+
+        {/* ── Action Row ── */}
+        <div className="px-7 py-3.5 flex flex-wrap gap-1.5 flex-shrink-0" style={{ borderBottom: '1px solid var(--border-card)' }}>
+          <a
+            href={`https://wa.me/${waPhone}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="bg-[#25D366] text-white h-[30px] px-3 rounded-[5px] text-[12px] font-medium flex items-center gap-1.5 hover:bg-[#20bd5a] transition-colors"
+          >
+            <MessageCircle size={14} /> WA
+          </a>
+          <a
+            href={`tel:${contact?.phone}`}
+            className="bg-transparent border h-[30px] px-3 rounded-[5px] text-[12px] font-medium flex items-center gap-1.5 transition-colors"
+            style={{ borderColor: 'var(--border-input)', color: 'var(--text-inactive)' }}
+          >
+            <Phone size={14} /> Call
+          </a>
+          {contact?.email && (
+            <a
+              href={`mailto:${contact.email}`}
+              className="bg-transparent border h-[30px] px-3 rounded-[5px] text-[12px] font-medium flex items-center gap-1.5 transition-colors"
+              style={{ borderColor: 'var(--border-input)', color: 'var(--text-inactive)' }}
+            >
+              <Mail size={14} /> Email
+            </a>
+          )}
+          {contact && (
+            <button
+              onClick={() => onEdit(deal, contact)}
+              className="bg-transparent border h-[30px] px-3 rounded-[5px] text-[12px] font-medium flex items-center gap-1.5 transition-colors"
+              style={{ borderColor: 'var(--border-input)', color: 'var(--text-inactive)' }}
+            >
+              <FileText size={14} /> Edit
+            </button>
+          )}
+          <div className="ml-auto flex gap-1.5">
+            <button
+              onClick={() => handleCloseDeal(true)}
+              disabled={isPending}
+              className="bg-transparent border h-[30px] px-3 rounded-[5px] text-[12px] font-medium flex items-center gap-1.5 transition-colors"
+              style={{ borderColor: 'rgba(61,214,140,0.3)', color: 'var(--success)' }}
+            >
+              {isPending ? <Loader2 size={12} className="animate-spin" /> : <CheckCircle2 size={14} />} Won
+            </button>
+            <button
+              onClick={() => handleCloseDeal(false)}
+              disabled={isPending}
+              className="bg-transparent border h-[30px] px-3 rounded-[5px] text-[12px] font-medium flex items-center gap-1.5 transition-colors"
+              style={{ borderColor: 'rgba(229,72,77,0.3)', color: 'var(--danger)' }}
+            >
+              <XCircle size={14} /> Kalah
             </button>
           </div>
         </div>
@@ -333,8 +384,8 @@ export default function LeadDetailPanel({
         <div className="flex-1 overflow-y-auto">
 
           {/* ── Contact section ── */}
-          <div className="px-5 py-4 space-y-2">
-            <p className="label-section mb-2">KONTAK</p>
+          <div className="px-7 py-5 space-y-2">
+            <p className="label-section mb-3.5">KONTAK</p>
 
             {loading ? (
               <div className="space-y-2 animate-pulse">
@@ -343,122 +394,87 @@ export default function LeadDetailPanel({
                 ))}
               </div>
             ) : contact ? (
-              <>
-                {/* Phone + WA */}
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <Phone size={12} style={{ color: 'var(--text-muted)' }} />
-                    <span className="text-[13px] mono" style={{ color: 'var(--text-primary)' }}>
-                      {contact.phone}
+              <div className="flex flex-col">
+                <div className="flex justify-between items-center h-[32px]">
+                  <span className="text-[12px] w-24" style={{ color: 'var(--text-muted)' }}>Nama</span>
+                  <span className="text-[13px]" style={{ color: 'var(--text-primary)' }}>{contact.nama}</span>
+                </div>
+                {contact.business_name && (
+                  <div className="flex justify-between items-center h-[32px]">
+                    <span className="text-[12px] w-24" style={{ color: 'var(--text-muted)' }}>Bisnis</span>
+                    <span className="text-[13px]" style={{ color: 'var(--text-inactive)' }}>{contact.business_name}</span>
+                  </div>
+                )}
+                <div className="flex justify-between items-center h-[32px]">
+                  <span className="text-[12px] w-24" style={{ color: 'var(--text-muted)' }}>Telepon</span>
+                  <span className="font-mono text-[13px]" style={{ color: 'var(--text-inactive)' }}>{contact.phone}</span>
+                </div>
+                {contact.email && (
+                  <div className="flex justify-between items-center h-[32px]">
+                    <span className="text-[12px] w-24" style={{ color: 'var(--text-muted)' }}>Email</span>
+                    <span className="text-[13px]" style={{ color: 'var(--text-inactive)' }}>{contact.email}</span>
+                  </div>
+                )}
+                {contact.alamat && (
+                  <div className="flex justify-between items-center h-[32px]">
+                    <span className="text-[12px] w-24" style={{ color: 'var(--text-muted)' }}>Alamat</span>
+                    <span className="text-[13px] text-right truncate max-w-[200px]" title={contact.alamat} style={{ color: 'var(--text-inactive)' }}>
+                      {contact.alamat}
                     </span>
                   </div>
-                  <a
-                    href={`https://wa.me/${waPhone}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-1 h-[22px] px-2 rounded text-[11px] transition-colors"
-                    style={{
-                      backgroundColor: 'var(--success-bg)',
-                      border:          '1px solid var(--success-border)',
-                      color:           'var(--success)',
-                    }}
-                  >
-                    <MessageCircle size={10} />
-                    WhatsApp
-                    <ExternalLink size={9} />
-                  </a>
-                </div>
-
-                {/* Email */}
-                {contact.email && (
-                  <div className="flex items-center gap-2">
-                    <Mail size={12} style={{ color: 'var(--text-muted)' }} />
-                    <a
-                      href={`mailto:${contact.email}`}
-                      className="text-[13px]"
-                      style={{ color: 'var(--text-secondary)' }}
-                    >
-                      {contact.email}
-                    </a>
-                  </div>
                 )}
-
-                {/* Alamat */}
-                {contact.alamat && (
-                  <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
-                    {contact.alamat}
-                  </p>
-                )}
-              </>
+              </div>
             ) : null}
           </div>
 
           <Divider />
 
           {/* ── Deal section ── */}
-          <div className="px-5 py-4">
-            <p className="label-section mb-3">DEAL</p>
-            <div className="space-y-2">
+          <div className="px-7 py-5">
+            <p className="label-section mb-3.5">DEAL</p>
+            <div className="flex flex-col">
               {[
                 { label: 'Judul',    value: deal.title },
-                { label: 'Nilai',    value: formatIDR(deal.value) },
+                { label: 'Nilai',    value: formatIDR(deal.value), isMono: true },
                 { label: 'Stage',    value: stageName },
                 { label: 'Pipeline', value: pipelineName },
                 {
-                  label: 'Estimasi tutup',
+                  label: 'Target',
                   value: deal.expected_close_date
                     ? new Date(deal.expected_close_date as string).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
                     : '—'
                 },
               ].map(row => (
-                <div key={row.label} className="flex items-start justify-between gap-4">
-                  <span className="text-[11px] flex-shrink-0 w-24" style={{ color: 'var(--text-inactive)' }}>
+                <div key={row.label} className="flex justify-between items-center h-[32px]">
+                  <span className="text-[12px] w-24" style={{ color: 'var(--text-muted)' }}>
                     {row.label}
                   </span>
-                  <span className="text-[12px] text-right" style={{ color: 'var(--text-primary)' }}>
+                  <span className={`text-[12px] text-right ${row.isMono ? 'font-mono text-[13px]' : ''}`} style={{ color: row.isMono ? 'var(--text-primary)' : 'var(--text-inactive)' }}>
                     {row.value}
                   </span>
                 </div>
               ))}
             </div>
-
-            {/* Close deal buttons */}
-            <div className="flex gap-2 mt-4">
-              <button
-                onClick={() => handleCloseDeal(true)}
-                disabled={isPending}
-                className="flex-1 h-[30px] rounded text-[12px] flex items-center justify-center gap-1.5 transition-colors"
-                style={{
-                  backgroundColor: 'var(--success-bg)',
-                  border:          '1px solid var(--success-border)',
-                  color:           'var(--success)',
-                }}
-              >
-                {isPending ? <Loader2 size={11} className="animate-spin" /> : <CheckCircle2 size={11} />}
-                Closed Won
-              </button>
-              <button
-                onClick={() => handleCloseDeal(false)}
-                disabled={isPending}
-                className="flex-1 h-[30px] rounded text-[12px] flex items-center justify-center gap-1.5 transition-colors"
-                style={{
-                  backgroundColor: 'var(--danger-bg)',
-                  border:          '1px solid var(--danger-border)',
-                  color:           'var(--danger)',
-                }}
-              >
-                <XCircle size={11} />
-                Closed Lost
-              </button>
-            </div>
           </div>
 
           <Divider />
 
+          {/* ── Add activity ── */}
+          <div className="px-7 py-5">
+            <p className="label-section mb-3.5">LOG AKTIVITAS BARU</p>
+            <AddActivityForm
+              dealId={deal.id}
+              pipelineSlug={pipelineSlug}
+              onSuccess={refetchActivities}
+            />
+          </div>
+          
+          <Divider />
+
           {/* ── Activity timeline ── */}
-          <div className="px-5 py-4">
-            <div className="flex items-center justify-between mb-3">
-              <p className="label-section">AKTIVITAS ({activities.length})</p>
+          <div className="px-7 py-5">
+            <div className="flex items-center justify-between mb-3.5">
+              <p className="label-section">RIWAYAT ({activities.length})</p>
             </div>
 
             {loading ? (
@@ -476,18 +492,6 @@ export default function LeadDetailPanel({
             ) : (
               <ActivityTimeline activities={activities} />
             )}
-          </div>
-
-          <Divider />
-
-          {/* ── Add activity ── */}
-          <div className="px-5 py-4">
-            <p className="label-section mb-3">LOG AKTIVITAS BARU</p>
-            <AddActivityForm
-              dealId={deal.id}
-              pipelineSlug={pipelineSlug}
-              onSuccess={refetchActivities}
-            />
           </div>
 
           {/* Bottom padding */}
