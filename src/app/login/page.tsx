@@ -39,34 +39,34 @@ export default function LoginPage() {
     >
       {/* Login Card */}
       <div
-        className="w-[360px] rounded-md p-9"
+        className="w-[360px] rounded-lg p-[32px] flex flex-col relative"
         style={{
           backgroundColor: 'var(--bg-page)',
           border: '1px solid var(--border-card)',
         }}
       >
         {/* Wordmark */}
-        <div className="mb-7">
+        <div className="mb-[28px] text-left">
           <h1
-            className="text-[18px] font-semibold"
+            className="text-[18px] font-semibold tracking-tight mb-2"
             style={{ color: 'var(--text-primary)' }}
           >
             NexLead
           </h1>
-          <p className="text-[12px] mt-1" style={{ color: 'var(--text-inactive)' }}>
+          <p className="text-[12px] leading-relaxed" style={{ color: 'var(--text-inactive)' }}>
             Satu Dashboard. Dua Bisnis. Nol Fragmentasi.
           </p>
         </div>
 
         {/* Heading */}
         <h2
-          className="text-[14px] font-medium mb-5"
+          className="text-[14px] font-medium mb-[20px]"
           style={{ color: 'var(--text-secondary)' }}
         >
           Masuk ke akun Anda
         </h2>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="flex flex-col space-y-[16px]">
           {/* Email field */}
           <div>
             <label
@@ -82,7 +82,7 @@ export default function LoginPage() {
               onChange={(e) => setEmail(e.target.value)}
               placeholder="nama@perusahaan.com"
               required
-              className="w-full h-[38px] px-3 rounded text-[13px] outline-none transition-colors"
+              className="w-full h-[38px] px-3 rounded-[5px] text-[13px] outline-none transition-colors duration-200"
               style={{
                 backgroundColor: 'var(--bg-sidebar)',
                 border: '1px solid var(--border-input)',
@@ -112,7 +112,7 @@ export default function LoginPage() {
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
               required
-              className="w-full h-[38px] px-3 rounded text-[13px] outline-none transition-colors"
+              className="w-full h-[38px] px-3 rounded-[5px] text-[13px] outline-none transition-colors duration-200"
               style={{
                 backgroundColor: 'var(--bg-sidebar)',
                 border: '1px solid var(--border-input)',
@@ -138,7 +138,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading || !email || !password}
-            className="w-full h-[38px] rounded text-[13px] font-medium mt-2 transition-colors disabled:opacity-20 hover:bg-[#E5E5E5] disabled:hover:bg-[var(--text-primary)]"
+            className="w-full h-[38px] rounded-[5px] text-[13px] font-medium mt-[10px] transition-colors duration-200 disabled:opacity-20 hover:bg-[#E5E5E5] disabled:hover:bg-[var(--text-primary)] flex items-center justify-center"
             style={{
               backgroundColor: loading ? 'var(--text-secondary)' : 'var(--text-primary)',
               color: 'var(--text-inverted)',
@@ -157,7 +157,7 @@ export default function LoginPage() {
 
         {/* Footer */}
         <div
-          className="mt-7 pt-5 text-center"
+          className="mt-[28px] pt-[20px] flex justify-center"
           style={{ borderTop: '1px solid var(--border-card)' }}
         >
           <p className="text-[10px]" style={{ color: 'var(--text-inactive)' }}>
