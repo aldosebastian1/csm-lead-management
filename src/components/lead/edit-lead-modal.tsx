@@ -48,6 +48,7 @@ interface EditLeadModalProps {
   onClose:       () => void
 }
 
+// Minimal Field helper to avoid repetition for full-width fields
 function Field({
   label, error, children,
 }: {
@@ -56,19 +57,17 @@ function Field({
   children: React.ReactNode
 }) {
   return (
-    <div>
-      <label className="label-section block mb-1">{label}</label>
+    <div className="flex flex-col gap-1.5 w-full">
+      <label className="text-[10px] tracking-[0.08em] font-medium text-[var(--text-muted)] uppercase">{label}</label>
       {children}
-      {error && <p className="text-[11px] mt-1" style={{ color: 'var(--danger)' }}>{error}</p>}
+      {error && <p className="text-[10px] text-[var(--danger)] font-medium">{error}</p>}
     </div>
   )
 }
 
-const inputCls = "w-full h-[34px] px-3 text-[13px] rounded outline-none transition-colors"
+const inputCls = "h-[34px] w-full bg-[var(--bg-sidebar)] border border-[var(--border-subtle)] rounded-[5px] px-3 text-[13px] text-[var(--text-primary)] focus:border-[var(--border-default)] transition-colors outline-none"
 const inputStyle = (hasError?: boolean): React.CSSProperties => ({
-  backgroundColor: 'var(--bg-page)',
-  border: `1px solid ${hasError ? 'var(--danger)' : 'var(--border-input)'}`,
-  color: 'var(--text-primary)',
+  borderColor: hasError ? 'var(--danger)' : undefined,
 })
 
 export default function EditLeadModal({
@@ -127,41 +126,75 @@ export default function EditLeadModal({
       onClick={e => { if (e.target === e.currentTarget) onClose() }}
     >
       <div
-        className="w-[460px] max-h-[90vh] flex flex-col rounded-md shadow-2xl animate-fade-in"
-        style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-input)' }}
+        className="w-[540px] rounded-[7px] flex flex-col shadow-2xl animate-fade-in"
+        style={{
+          backgroundColor: 'var(--bg-surface)',
+          border: '1px solid var(--border-subtle)',
+        }}
       >
         {/* Header */}
-        <div
-          className="flex items-center justify-between px-5 py-4 flex-shrink-0"
-          style={{ borderBottom: '1px solid var(--border-card)' }}
-        >
-          <div className="flex items-center gap-2">
-            <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: pipelineColor }} />
-            <span className="text-[13px] font-semibold" style={{ color: 'var(--text-primary)' }}>
-              Edit Lead — {contact.nama}
-            </span>
-          </div>
-          <button onClick={onClose} style={{ color: 'var(--text-inactive)' }}>
-            <X size={14} />
+        <div className="px-[28px] pt-[24px] pb-[16px] flex flex-col gap-1 relative border-b border-[var(--border-faint)]">
+          <button
+            onClick={onClose}
+            className="absolute top-[24px] right-[28px] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors h-6 w-6 flex items-center justify-center rounded hover:bg-[var(--bg-elevated)]"
+          >
+            <X size={18} />
           </button>
+          <h2 className="text-[16px] font-semibold text-[#F5F5F5]">Edit Lead — {contact.nama}</h2>
+          <p className="text-[12px] text-[var(--text-muted)]">Perbarui informasi kontak dan detail deal.</p>
         </div>
 
         {/* Scrollable form */}
-        <form onSubmit={handleSubmit(onSubmit)} className="overflow-y-auto flex-1 px-5 py-5 space-y-5">
+        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col">
+          <div className="px-[28px] py-[20px] overflow-y-auto max-h-[calc(100vh-200px)] space-y-5">
+            {/* Contact info */}
+            <div className="flex flex-col gap-[16px]">
+              <h3 className="text-[9px] uppercase tracking-[0.08em] font-medium text-[var(--text-faint)] mb-[-4px]">Kontak</h3>
+              
+              <div className="flex gap-4 w-full">
+                <div className="flex flex-col gap-1.5 w-1/2">
+                  <label className="text-[10px] tracking-[0.08em] font-medium text-[var(--text-muted)] uppercase">Nomor WhatsApp *</label>
+                  <input {...register('phone')} className={`${inputCls} font-mono`} style={inputStyle(!!errors.phone)} />
+                  {errors.phone && <p className="text-[10px] text-[var(--danger)] font-medium">{errors.phone.message}</p>}
+                </div>
+                <div className="flex flex-col gap-1.5 w-1/2">
+                  <div className="flex items-center gap-2">
+                    <label className="text-[10px] tracking-[0.08em] font-medium text-[var(--text-muted)] uppercase">Email</label>
+                    <span className="px-[4px] py-[1px] border border-[var(--border-faint)] rounded-[3px] text-[8px] text-[var(--text-faint)] uppercase font-medium">Opsional</span>
+                  </div>
+                  <input {...register('email')} type="email" className={inputCls} style={inputStyle(!!errors.email)} />
+                  {errors.email && <p className="text-[10px] text-[var(--danger)] font-medium">{errors.email.message}</p>}
+                </div>
+              </div>
 
-          {/* Deal info */}
-          <div>
-            <p className="label-section mb-3">DETAIL DEAL</p>
-            <div className="space-y-3">
-              <Field label="JUDUL *" error={errors.title?.message as string}>
+              <Field label="ALAMAT (opsional)" error={errors.alamat?.message as string}>
+                <textarea {...register('alamat')} className={`${inputCls} min-h-[64px] py-2 resize-none`} style={inputStyle(!!errors.alamat)} />
+              </Field>
+            </div>
+
+            {/* Divider */}
+            <div className="w-full h-px bg-[var(--border-faint)]" />
+
+            {/* Deal info */}
+            <div className="flex flex-col gap-[16px]">
+              <h3 className="text-[9px] uppercase tracking-[0.08em] font-medium text-[var(--text-faint)] mb-[-4px]">Detail Deal</h3>
+              
+              <Field label="JUDUL LEAD *" error={errors.title?.message as string}>
                 <input {...register('title')} className={inputCls} style={inputStyle(!!errors.title)} />
               </Field>
-              <Field label="NILAI (IDR)">
-                <input {...register('value')} type="number" min="0" className={`${inputCls} mono`} style={inputStyle()} />
-              </Field>
-              <Field label="ESTIMASI TUTUP">
-                <input {...register('expected_close_date')} type="date" className={inputCls} style={inputStyle()} />
-              </Field>
+
+              <div className="flex gap-4 w-full">
+                <div className="flex flex-col gap-1.5 w-1/2">
+                  <label className="text-[10px] tracking-[0.08em] font-medium text-[var(--text-muted)] uppercase">Nilai Deal (IDR)</label>
+                  <input {...register('value')} type="number" min="0" className={`${inputCls} font-mono`} style={inputStyle(!!errors.value)} />
+                  {errors.value && <p className="text-[10px] text-[var(--danger)] font-medium">{errors.value.message}</p>}
+                </div>
+                <div className="flex flex-col gap-1.5 w-1/2">
+                  <label className="text-[10px] tracking-[0.08em] font-medium text-[var(--text-muted)] uppercase">Estimasi Tutup</label>
+                  <input {...register('expected_close_date')} type="date" className={inputCls} style={inputStyle(!!errors.expected_close_date)} />
+                </div>
+              </div>
+
               {isOtomotif && (
                 <Field label="MODEL UNIT">
                   <input {...register('unit_model')} placeholder="Chery Tiggo 5x Pro" className={inputCls} style={inputStyle()} />
@@ -173,56 +206,32 @@ export default function EditLeadModal({
                 </Field>
               )}
             </div>
+
+            {serverError && (
+              <p className="text-[12px] px-3 py-2 rounded mt-2" style={{ color: 'var(--danger)', backgroundColor: 'var(--danger-bg)' }}>
+                {serverError}
+              </p>
+            )}
           </div>
 
-          {/* Divider */}
-          <div style={{ height: 1, backgroundColor: 'var(--border-card)' }} />
-
-          {/* Contact info */}
-          <div>
-            <p className="label-section mb-3">INFORMASI KONTAK</p>
-            <div className="space-y-3">
-              <Field label="NO. HP *" error={errors.phone?.message as string}>
-                <input {...register('phone')} className={`${inputCls} mono`} style={inputStyle(!!errors.phone)} />
-              </Field>
-              <Field label="EMAIL (opsional)">
-                <input {...register('email')} type="email" className={inputCls} style={inputStyle()} />
-              </Field>
-              <Field label="ALAMAT (opsional)">
-                <input {...register('alamat')} className={inputCls} style={inputStyle()} />
-              </Field>
-            </div>
+          {/* Footer Area */}
+          <div className="px-[28px] py-[16px] border-t border-[var(--border-faint)] flex justify-end items-center gap-3 bg-[var(--bg-surface)] rounded-b-[7px]">
+            <button
+              type="button"
+              onClick={onClose}
+              className="h-[32px] px-4 rounded border border-[var(--border-subtle)] bg-transparent text-[var(--text-muted)] text-[13px] hover:text-[var(--text-primary)] hover:border-[var(--border-default)] transition-colors outline-none"
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              disabled={isPending}
+              className="h-[32px] px-4 rounded bg-[#F5F5F5] text-[#0A0A0A] text-[13px] font-medium hover:bg-white transition-colors flex items-center justify-center gap-1.5 outline-none"
+            >
+              {isPending ? <Loader2 size={13} className="animate-spin" /> : 'Simpan Perubahan'}
+            </button>
           </div>
-
-          {serverError && (
-            <p className="text-[12px] px-3 py-2 rounded" style={{ color: 'var(--danger)', backgroundColor: 'var(--danger-bg)' }}>
-              {serverError}
-            </p>
-          )}
         </form>
-
-        {/* Footer */}
-        <div
-          className="flex gap-2 px-5 py-4 flex-shrink-0"
-          style={{ borderTop: '1px solid var(--border-card)' }}
-        >
-          <button
-            type="button"
-            onClick={onClose}
-            className="flex-1 h-[36px] rounded text-[13px] transition-colors"
-            style={{ backgroundColor: 'var(--bg-page)', border: '1px solid var(--border-input)', color: 'var(--text-secondary)' }}
-          >
-            Batal
-          </button>
-          <button
-            onClick={handleSubmit(onSubmit)}
-            disabled={isPending}
-            className="flex-1 h-[36px] rounded text-[13px] font-medium flex items-center justify-center gap-2 transition-colors"
-            style={{ backgroundColor: isPending ? 'var(--text-secondary)' : 'var(--text-primary)', color: 'var(--text-inverted)' }}
-          >
-            {isPending ? <><Loader2 size={13} className="animate-spin" /> Menyimpan...</> : 'Simpan Perubahan'}
-          </button>
-        </div>
       </div>
     </div>
   )
