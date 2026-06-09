@@ -253,7 +253,10 @@ useEffect(() => {
       {/* Add button */}
       {showAddButton && (
         <button
-          onClick={onAddClick}
+          onClick={() => {
+            if (onAddClick) onAddClick()
+            else window.dispatchEvent(new CustomEvent('open-add-lead-modal'))
+          }}
           className="flex items-center gap-1.5 h-[28px] px-3 rounded text-[12px] font-medium transition-colors"
           style={{ backgroundColor: 'var(--text-primary)', color: 'var(--text-inverted)' }}
           onMouseEnter={e => { (e.currentTarget as HTMLElement).style.backgroundColor = '#E5E5E5' }}
