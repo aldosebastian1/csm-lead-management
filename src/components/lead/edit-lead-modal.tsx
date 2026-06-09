@@ -43,7 +43,6 @@ interface EditLeadModalProps {
   deal:          KanbanDeal
   contact:       Contact
   pipelineColor: string
-  pipelineName:  string
   pipelineSlug:  string
   isOtomotif:    boolean
   onClose:       () => void
@@ -73,7 +72,7 @@ const inputStyle = (hasError?: boolean): React.CSSProperties => ({
 })
 
 export default function EditLeadModal({
-  deal, contact, pipelineColor, pipelineName, pipelineSlug, isOtomotif, onClose
+  deal, contact, pipelineColor, pipelineSlug, isOtomotif, onClose
 }: EditLeadModalProps) {
   const [isPending, startTransition] = useTransition()
   const [serverError, setServerError] = useState<string | null>(null)
