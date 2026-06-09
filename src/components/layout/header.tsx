@@ -70,53 +70,26 @@ export default function Header({ title, showAddButton = false, onAddClick }: Hea
     return () => document.removeEventListener('mousedown', onClick)
   }, [])
 
-  // Search
-  const doSearch = useCallback(async (q: string) => {
-    if (!q.trim() || q.length < 2) { setResults([]); return }
-    setLoading(true)
-
-    const [contactsRes, dealsRes] = await Promise.all([
-      supabase
-        .from('contacts')
-        .select('id, nama, phone')
-        .or(`nama.ilike.%${q}%,phone.ilike.%${q}%`)
-        .limit(4),
-      supabase
-        .from('deals_full')
-        .select('id, title, contact_nama, pipeline_name, pipeline_color, stage_name')
-        .or(`title.ilike.%${q}%,contact_nama.ilike.%${q}%`)
-        .is('is_won', null)
-        .limit(4),
-    ])
-
-    const out: SearchResult[] = []
-
-    for (const c of (contactsRes.data ?? [])) {
-      out.push({
-        type:  'contact',
-        id:    c.id,
-        label: c.nama,
-        sub:   c.phone,
-        href:  '/contacts',
-      })
+useEffect(() => {
+    let cancelled = false
+    async function run() {
+      if (!debounced.trim() || debounced.length < 2) { setResults([]); return }
+      setLoading(true)
+      const [contactsRes, dealsRes] = await Promise.all([
+        supabase.from('contacts').select('id, nama, phone').or(`nama.ilike.%${debounced}%,phone.ilike.%${debounced}%`).limit(4),
+        supabase.from('deals_full').select('id, title, contact_nama, pipeline_name, pipeline_color, stage_name').or(`title.ilike.%${debounced}%,contact_nama.ilike.%${debounced}%`).is('is_won', null).limit(4),
+      ])
+      if (cancelled) return
+      const out: SearchResult[] = []
+      for (const c of (contactsRes.data ?? [])) out.push({ type: 'contact', id: c.id, label: c.nama, sub: c.phone, href: '/contacts' })
+      for (const d of (dealsRes.data ?? [])) out.push({ type: 'deal', id: d.id, label: d.title, sub: `${d.pipeline_name} · ${d.stage_name}`, color: d.pipeline_color, href: `/pipeline/${d.pipeline_name.toLowerCase().includes('otomotif') ? 'otomotif' : 'agensi'}` })
+      setResults(out)
+      setLoading(false)
+      setSelIdx(-1)
     }
-    for (const d of (dealsRes.data ?? [])) {
-      out.push({
-        type:  'deal',
-        id:    d.id,
-        label: d.title,
-        sub:   `${d.pipeline_name} · ${d.stage_name}`,
-        color: d.pipeline_color,
-        href:  `/pipeline/${d.pipeline_name.toLowerCase().includes('otomotif') ? 'otomotif' : 'agensi'}`,
-      })
-    }
-
-    setResults(out)
-    setLoading(false)
-    setSelIdx(-1)
-  }, []) // eslint-disable-line
-
-  useEffect(() => { doSearch(debounced) }, [debounced, doSearch])
+    run()
+    return () => { cancelled = true }
+  }, [debounced]) // eslint-disable-line react-hooks/exhaustive-deps
 
   function handleKey(e: React.KeyboardEvent) {
     if (!results.length) return
