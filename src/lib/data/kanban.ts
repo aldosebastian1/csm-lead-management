@@ -49,12 +49,14 @@ export async function getKanbanData(slug: string): Promise<KanbanData | null> {
   if (!pipelineName) return null
 
   // Fetch pipeline
-  const { data: pipeline } = await supabase
+  const { data: pipeline, error } = await supabase
     .from('pipelines')
     .select('id, name, color, icon')
     .ilike('name', `%${pipelineName}%`)
     .limit(1)
     .single()
+
+  if (error) console.error('PIPELINE FETCH ERROR:', error)
 
   if (!pipeline) return null
 
