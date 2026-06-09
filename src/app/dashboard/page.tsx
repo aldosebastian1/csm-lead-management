@@ -1,56 +1,334 @@
-export default function DashboardPage() {
+import { Suspense } from 'react'
+import { getDashboardMetrics, getPipelineSummaries, getRecentLeads } from '@/lib/data/dashboard'
+import Header from '@/components/layout/header'
+
+// ─── Formatters ──────────────────────────────────────────────
+function formatIDR(value: number): string {
+  if (value === 0) return 'Rp 0'
+  if (value >= 1_000_000_000) return `Rp ${(value / 1_000_000_000).toFixed(1)}M`
+  if (value >= 1_000_000) return `Rp ${(value / 1_000_000).toFixed(0)}jt`
+  return `Rp ${(value / 1_000).toFixed(0)}rb`
+}
+
+function timeAgo(dateStr: string): string {
+  const diff = Date.now() - new Date(dateStr).getTime()
+  const hours = Math.floor(diff / 3600000)
+  if (hours < 1) return 'baru saja'
+  if (hours < 24) return `${hours}j lalu`
+  const days = Math.floor(hours / 24)
+  if (days < 7) return `${days}h lalu`
+  return `${Math.floor(days / 7)}mg lalu`
+}
+
+// ─── Skeleton Loaders ─────────────────────────────────────────
+function MetricsSkeleton() {
   return (
-    <div className="flex-1 p-8" style={{ backgroundColor: 'var(--bg-page)' }}>
-      {/* Header */}
-      <div
-        className="fixed top-0 left-[216px] right-0 h-[52px] flex items-center px-8 z-10"
-        style={{
-          backgroundColor: 'var(--bg-root)',
-          borderBottom: '1px solid var(--border-card)',
-        }}
-      >
-        <h1 className="text-[14px] font-semibold" style={{ color: 'var(--text-primary)' }}>
-          Dashboard
-        </h1>
-      </div>
-
-      {/* Content — offset for fixed header */}
-      <div className="mt-[52px] pt-8">
-        {/* Metrics placeholder */}
-        <div className="flex gap-10 mb-12">
-          {[
-            { value: '—', label: 'TOTAL LEAD', trend: 'Belum ada data' },
-            { value: '—', label: 'WIN RATE',   trend: 'Belum ada data' },
-            { value: '—', label: 'AVG CYCLE',  trend: 'Belum ada data' },
-          ].map((m) => (
-            <div key={m.label}>
-              <div className="text-[40px] font-bold leading-none" style={{ color: 'var(--text-primary)' }}>
-                {m.value}
-              </div>
-              <div className="label-section mt-1.5">{m.label}</div>
-              <div className="text-[12px] mt-2" style={{ color: 'var(--text-muted)' }}>
-                {m.trend}
-              </div>
-            </div>
-          ))}
+    <div className="flex gap-10">
+      {[1, 2, 3, 4].map(i => (
+        <div key={i} className="animate-pulse">
+          <div className="h-10 w-16 rounded mb-2" style={{ backgroundColor: 'var(--bg-hover)' }} />
+          <div className="h-3 w-20 rounded" style={{ backgroundColor: 'var(--bg-hover)' }} />
         </div>
+      ))}
+    </div>
+  )
+}
 
-        {/* Setup reminder */}
+function PipelineSkeleton() {
+  return (
+    <div className="grid grid-cols-2 gap-4">
+      {[1, 2].map(i => (
+        <div key={i} className="rounded-md p-5 animate-pulse" style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-card)' }}>
+          <div className="h-4 w-24 rounded mb-4" style={{ backgroundColor: 'var(--bg-hover)' }} />
+          <div className="space-y-3">
+            {[1, 2, 3, 4].map(j => (
+              <div key={j} className="flex justify-between">
+                <div className="h-3 w-20 rounded" style={{ backgroundColor: 'var(--bg-hover)' }} />
+                <div className="h-3 w-6 rounded" style={{ backgroundColor: 'var(--bg-hover)' }} />
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+// ─── Metric Cards ─────────────────────────────────────────────
+async function MetricsSection() {
+  const metrics = await getDashboardMetrics()
+
+  const cards = [
+    {
+      value: metrics.totalLeads.toString(),
+      label: 'TOTAL LEAD',
+      sub: `${metrics.activeLeads} aktif`,
+      accent: 'var(--text-primary)',
+    },
+    {
+      value: `${metrics.winRate}%`,
+      label: 'WIN RATE',
+      sub: `${metrics.wonDeals} closed won`,
+      accent: metrics.winRate >= 50 ? 'var(--success)' : 'var(--text-primary)',
+    },
+    {
+      value: formatIDR(metrics.totalValue),
+      label: 'TOTAL REVENUE',
+      sub: 'dari closed won',
+      accent: 'var(--gold)',
+    },
+    {
+      value: metrics.slaBreached.toString(),
+      label: 'SLA BREACH',
+      sub: 'perlu follow-up',
+      accent: metrics.slaBreached > 0 ? 'var(--danger)' : 'var(--text-primary)',
+    },
+  ]
+
+  return (
+    <div className="flex gap-10 flex-wrap">
+      {cards.map(card => (
+        <div key={card.label}>
+          <div
+            className="text-[42px] font-bold leading-none tracking-tight"
+            style={{ color: card.accent }}
+          >
+            {card.value}
+          </div>
+          <div className="label-section mt-2">{card.label}</div>
+          <div className="text-[12px] mt-1.5" style={{ color: 'var(--text-muted)' }}>
+            {card.sub}
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+// ─── Pipeline Summary ─────────────────────────────────────────
+async function PipelineSection() {
+  const pipelines = await getPipelineSummaries()
+
+  if (pipelines.length === 0) {
+    return (
+      <div
+        className="rounded-md p-8 text-center"
+        style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-card)' }}
+      >
+        <p className="text-[13px]" style={{ color: 'var(--text-muted)' }}>
+          Belum ada pipeline. Seed data belum dijalankan?
+        </p>
+      </div>
+    )
+  }
+
+  return (
+    <div className="grid grid-cols-2 gap-4">
+      {pipelines.map(pipeline => (
         <div
-          className="rounded p-4 max-w-lg"
+          key={pipeline.id}
+          className="rounded-md p-5"
           style={{
             backgroundColor: 'var(--bg-card)',
             border: '1px solid var(--border-card)',
           }}
         >
-          <p className="label-section mb-3">LANGKAH SELANJUTNYA</p>
-          <ol className="space-y-2 text-[12px]" style={{ color: 'var(--text-secondary)' }}>
-            <li>1. Buat project di <strong style={{ color: 'var(--text-primary)' }}>supabase.com</strong></li>
-            <li>2. Jalankan <code className="mono text-[11px] px-1 rounded" style={{ backgroundColor: 'var(--bg-hover)', color: 'var(--gold)' }}>supabase/schema.sql</code> di SQL Editor</li>
-            <li>3. Copy URL + Anon Key → buat <code className="mono text-[11px] px-1 rounded" style={{ backgroundColor: 'var(--bg-hover)', color: 'var(--gold)' }}>.env.local</code></li>
-            <li>4. <code className="mono text-[11px] px-1 rounded" style={{ backgroundColor: 'var(--bg-hover)', color: 'var(--gold)' }}>npm run dev</code> → coba login dengan magic link</li>
-          </ol>
+          {/* Pipeline header */}
+          <div className="flex items-center gap-2 mb-4">
+            <span className="text-[16px]">{pipeline.icon}</span>
+            <div>
+              <div className="flex items-center gap-2">
+                <span
+                  className="text-[13px] font-medium"
+                  style={{ color: 'var(--text-primary)' }}
+                >
+                  {pipeline.name}
+                </span>
+                <span
+                  className="text-[10px] px-2 py-0.5 rounded-full"
+                  style={{
+                    backgroundColor: `${pipeline.color}18`,
+                    color: pipeline.color,
+                    border: `1px solid ${pipeline.color}44`,
+                  }}
+                >
+                  {pipeline.totalDeals} lead
+                </span>
+              </div>
+              <div className="text-[11px] mt-0.5" style={{ color: 'var(--text-muted)' }}>
+                {pipeline.totalDeals === 0 ? 'Belum ada data' : formatIDR(pipeline.totalValue) + ' total value'}
+              </div>
+            </div>
+          </div>
+
+          {/* Stages */}
+          <div className="space-y-2">
+            {pipeline.stages.map((stage, idx) => {
+              const maxCount = Math.max(...pipeline.stages.map(s => s.count), 1)
+              const barWidth = stage.count > 0 ? (stage.count / maxCount) * 100 : 0
+              const isLast = idx === pipeline.stages.length - 1
+
+              return (
+                <div key={stage.id}>
+                  <div className="flex items-center justify-between mb-1">
+                    <span
+                      className="text-[12px]"
+                      style={{ color: isLast ? pipeline.color : 'var(--text-secondary)' }}
+                    >
+                      {stage.name}
+                    </span>
+                    <span
+                      className="text-[12px] font-medium mono"
+                      style={{ color: stage.count > 0 ? 'var(--text-primary)' : 'var(--text-faint)' }}
+                    >
+                      {stage.count}
+                    </span>
+                  </div>
+                  {/* Progress bar */}
+                  <div
+                    className="h-[3px] rounded-full overflow-hidden"
+                    style={{ backgroundColor: 'var(--bg-hover)' }}
+                  >
+                    <div
+                      className="h-full rounded-full transition-all duration-500"
+                      style={{
+                        width: `${barWidth}%`,
+                        backgroundColor: isLast ? pipeline.color : 'var(--border-focus)',
+                      }}
+                    />
+                  </div>
+                </div>
+              )
+            })}
+          </div>
         </div>
+      ))}
+    </div>
+  )
+}
+
+// ─── Recent Leads ─────────────────────────────────────────────
+async function RecentLeadsSection() {
+  const leads = await getRecentLeads(5)
+
+  return (
+    <div
+      className="rounded-md overflow-hidden"
+      style={{ border: '1px solid var(--border-card)' }}
+    >
+      <div
+        className="px-5 py-3 flex items-center justify-between"
+        style={{ borderBottom: '1px solid var(--border-card)', backgroundColor: 'var(--bg-card)' }}
+      >
+        <span className="label-section">LEAD TERBARU</span>
+        <a
+          href="/contacts"
+          className="text-[11px] transition-colors"
+          style={{ color: 'var(--text-inactive)' }}
+          onMouseEnter={e => { (e.currentTarget as HTMLElement).style.color = 'var(--text-secondary)' }}
+          onMouseLeave={e => { (e.currentTarget as HTMLElement).style.color = 'var(--text-inactive)' }}
+        >
+          Lihat semua →
+        </a>
+      </div>
+
+      {leads.length === 0 ? (
+        <div
+          className="px-5 py-8 text-center"
+          style={{ backgroundColor: 'var(--bg-card)' }}
+        >
+          <p className="text-[13px]" style={{ color: 'var(--text-muted)' }}>Belum ada lead.</p>
+          <p className="text-[12px] mt-1" style={{ color: 'var(--text-faint)' }}>
+            Buka pipeline Otomotif atau Agensi untuk tambah lead pertama.
+          </p>
+        </div>
+      ) : (
+        <div style={{ backgroundColor: 'var(--bg-card)' }}>
+          {leads.map((lead, idx) => (
+            <div
+              key={lead.id}
+              className="px-5 py-3 flex items-center gap-4 transition-colors cursor-pointer"
+              style={{
+                borderTop: idx > 0 ? '1px solid var(--border-card)' : undefined,
+              }}
+              onMouseEnter={e => { (e.currentTarget as HTMLElement).style.backgroundColor = 'var(--bg-hover)' }}
+              onMouseLeave={e => { (e.currentTarget as HTMLElement).style.backgroundColor = 'transparent' }}
+            >
+              {/* Pipeline dot */}
+              <div
+                className="w-1.5 h-1.5 rounded-full flex-shrink-0"
+                style={{ backgroundColor: lead.pipeline_color }}
+              />
+
+              {/* Contact + title */}
+              <div className="flex-1 min-w-0">
+                <div className="text-[13px] font-medium truncate" style={{ color: 'var(--text-primary)' }}>
+                  {lead.contact_nama}
+                </div>
+                <div className="text-[11px] truncate mt-0.5" style={{ color: 'var(--text-muted)' }}>
+                  {lead.title}
+                </div>
+              </div>
+
+              {/* Stage badge */}
+              <span className="badge-stage flex-shrink-0">{lead.stage_name}</span>
+
+              {/* Value */}
+              <span
+                className="text-[12px] mono flex-shrink-0 w-20 text-right"
+                style={{ color: lead.value > 0 ? 'var(--text-secondary)' : 'var(--text-faint)' }}
+              >
+                {lead.value > 0 ? formatIDR(lead.value) : '—'}
+              </span>
+
+              {/* Time */}
+              <span
+                className="text-[11px] flex-shrink-0 w-16 text-right"
+                style={{ color: 'var(--text-muted)' }}
+              >
+                {timeAgo(lead.created_at)}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+// ─── Page ─────────────────────────────────────────────────────
+export default function DashboardPage() {
+  return (
+    <div className="flex flex-col min-h-screen">
+      <Header title="Dashboard" showAddButton />
+
+      <div className="flex-1 px-8 py-8 space-y-8 max-w-[1200px]">
+        {/* Metrics */}
+        <section>
+          <Suspense fallback={<MetricsSkeleton />}>
+            <MetricsSection />
+          </Suspense>
+        </section>
+
+        {/* Divider */}
+        <div style={{ height: '1px', backgroundColor: 'var(--border-card)' }} />
+
+        {/* Pipeline breakdown */}
+        <section>
+          <h2 className="label-section mb-4">PIPELINE OVERVIEW</h2>
+          <Suspense fallback={<PipelineSkeleton />}>
+            <PipelineSection />
+          </Suspense>
+        </section>
+
+        {/* Recent leads */}
+        <section>
+          <Suspense fallback={
+            <div className="h-40 rounded-md animate-pulse" style={{ backgroundColor: 'var(--bg-card)' }} />
+          }>
+            <RecentLeadsSection />
+          </Suspense>
+        </section>
       </div>
     </div>
   )
