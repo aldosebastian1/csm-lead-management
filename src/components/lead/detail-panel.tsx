@@ -7,7 +7,7 @@ import { useToast } from '@/components/ui/toast-provider'
 import type { KanbanDeal } from '@/lib/data/kanban'
 import {
   X, Phone, Mail, MessageCircle, Users, FileText, MessageSquare,
-  ExternalLink, CheckCircle2, XCircle, Loader2, ChevronRight,
+  ExternalLink, CheckCircle2, XCircle, Loader2,
 } from 'lucide-react'
 
 // ─── Types ────────────────────────────────────────────────────
@@ -238,17 +238,23 @@ export default function LeadDetailPanel({
 
   const supabase = createClient()
 
-  const fetchData = useCallback(async () => {
-    const [contactRes, activitiesRes] = await Promise.all([
-      supabase.from('contacts').select('id, nama, phone, email, alamat, business_name').eq('id', deal.contact_id as string).single(),
-      supabase.from('activities').select('id, activity_type, subject, notes, is_outbound, created_at').eq('deal_id', deal.id).order('created_at', { ascending: false }),
-    ])
-    if (contactRes.data) setContact(contactRes.data as ContactDetail)
-    if (activitiesRes.data) setActivities(activitiesRes.data as Activity[])
-    setLoading(false)
-  }, [deal.id, deal.contact_id]) // eslint-disable-line
 
-  useEffect(() => { fetchData() }, [fetchData])
+
+  useEffect(() => {
+    let cancelled = false
+    async function run() {
+      const [contactRes, activitiesRes] = await Promise.all([
+        supabase.from('contacts').select('id, nama, phone, email, alamat, business_name').eq('id', deal.contact_id as string).single(),
+        supabase.from('activities').select('id, activity_type, subject, notes, is_outbound, created_at').eq('deal_id', deal.id).order('created_at', { ascending: false }),
+      ])
+      if (cancelled) return
+      if (contactRes.data) setContact(contactRes.data as ContactDetail)
+      if (activitiesRes.data) setActivities(activitiesRes.data as Activity[])
+      setLoading(false)
+    }
+    run()
+    return () => { cancelled = true }
+  }, [deal.id, deal.contact_id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Refetch activities after adding new one
   const refetchActivities = useCallback(async () => {
