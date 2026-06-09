@@ -1,0 +1,408 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ============================================================
+   NexLead Design System v2.0 — CSS Variables
+   Reference: Linear · Vercel · Raycast · GitHub Dark
+   ============================================================ */
+
+:root {
+  /* --- Background Hierarchy (5 levels) --- */
+  --bg-root:    #000000;   /* Header bar */
+  --bg-sidebar: #070707;   /* Sidebar */
+  --bg-page:    #0A0A0A;   /* Main content */
+  --bg-card:    #141414;   /* Cards, modals, dropdowns */
+  --bg-hover:   #1C1C1C;   /* Hover, selected, active */
+
+  /* --- Borders (near-invisible system) --- */
+  --border-card:  #1C1C1C; /* Card borders */
+  --border-input: #2A2A2A; /* Input/dropdown borders */
+  --border-focus: #3A3A3A; /* Input focus (color shift only) */
+  --border-error: #E5484D; /* Error state only */
+
+  /* --- Text --- */
+  --text-primary:   #F5F5F5; /* Headings, main data */
+  --text-secondary: #A8A8A8; /* Labels, sub-data */
+  --text-muted:     #666666; /* Timestamps, captions */
+  --text-faint:     #404040; /* Placeholders, disabled */
+  --text-inverted:  #0A0A0A; /* Text on light button */
+
+  /* --- Interactive States --- */
+  --text-inactive:  #525252; /* Inactive nav, muted badges */
+
+  /* --- Pipeline Accents --- */
+  --gold:         #C2955D; /* Otomotif — Warm Gold */
+  --gold-bg:      #120D06; /* Otomotif badge background */
+  --gold-border:  rgba(194, 149, 93, 0.30);
+
+  --violet:       #8B7CF6; /* Agensi — Soft Violet */
+  --violet-bg:    #0E0B18; /* Agensi badge background */
+  --violet-border: rgba(139, 124, 246, 0.30);
+
+  /* --- Semantic / Status --- */
+  --success:        #3DD68C; /* Won, positive trends */
+  --success-bg:     #071A11;
+  --success-border: rgba(61, 214, 140, 0.20);
+
+  --danger:         #E5484D; /* SLA breach, error */
+  --danger-bg:      #1A0808;
+  --danger-border:  rgba(229, 72, 77, 0.20);
+
+  --neutral-muted:  #525252; /* Closed Lost — ultra-muted */
+
+  /* --- Sizing --- */
+  --radius-sm: 4px;
+  --radius:    0.625rem;
+  --radius-md: 7px;
+  --radius-lg: 10px;
+
+  /* --- Shadcn CSS Variable Overrides --- */
+  --card:    oklch(1 0 0);
+  --card-foreground:    oklch(0.145 0 0);
+  --popover:    oklch(1 0 0);
+  --popover-foreground:    oklch(0.145 0 0);
+  --primary:    oklch(0.205 0 0);
+  --primary-foreground:    oklch(0.985 0 0);
+  --secondary:    oklch(0.97 0 0);
+  --secondary-foreground:    oklch(0.205 0 0);
+  --muted:    oklch(0.97 0 0);
+  --muted-foreground:    oklch(0.556 0 0);
+  --accent:    oklch(0.97 0 0);
+  --accent-foreground:    oklch(0.205 0 0);
+  --destructive:    oklch(0.577 0.245 27.325);
+  --destructive-foreground: var(--text-primary);
+  --border:    oklch(0.922 0 0);
+  --input:    oklch(0.922 0 0);
+  --ring:    oklch(0.708 0 0);
+  --radius:             5px;
+  --background:    oklch(1 0 0);
+  --foreground:    oklch(0.145 0 0);
+  --chart-1:    oklch(0.87 0 0);
+  --chart-2:    oklch(0.556 0 0);
+  --chart-3:    oklch(0.439 0 0);
+  --chart-4:    oklch(0.371 0 0);
+  --chart-5:    oklch(0.269 0 0);
+  --sidebar:    oklch(0.985 0 0);
+  --sidebar-foreground:    oklch(0.145 0 0);
+  --sidebar-primary:    oklch(0.205 0 0);
+  --sidebar-primary-foreground:    oklch(0.985 0 0);
+  --sidebar-accent:    oklch(0.97 0 0);
+  --sidebar-accent-foreground:    oklch(0.205 0 0);
+  --sidebar-border:    oklch(0.922 0 0);
+  --sidebar-ring:    oklch(0.708 0 0);
+}
+
+/* Always dark — no system preference toggle */
+* {
+  border-color: var(--border-card);
+}
+
+/* ============================================================
+   BASE STYLES
+   ============================================================ */
+
+@theme inline {
+  --color-background: var(--bg-page);
+  --color-foreground: var(--text-primary);
+  --font-sans:    var(--font-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-heading:    var(--font-sans);
+  --color-sidebar-ring:    var(--sidebar-ring);
+  --color-sidebar-border:    var(--sidebar-border);
+  --color-sidebar-accent-foreground:    var(--sidebar-accent-foreground);
+  --color-sidebar-accent:    var(--sidebar-accent);
+  --color-sidebar-primary-foreground:    var(--sidebar-primary-foreground);
+  --color-sidebar-primary:    var(--sidebar-primary);
+  --color-sidebar-foreground:    var(--sidebar-foreground);
+  --color-sidebar:    var(--sidebar);
+  --color-chart-5:    var(--chart-5);
+  --color-chart-4:    var(--chart-4);
+  --color-chart-3:    var(--chart-3);
+  --color-chart-2:    var(--chart-2);
+  --color-chart-1:    var(--chart-1);
+  --color-ring:    var(--ring);
+  --color-input:    var(--input);
+  --color-border:    var(--border);
+  --color-destructive:    var(--destructive);
+  --color-accent-foreground:    var(--accent-foreground);
+  --color-accent:    var(--accent);
+  --color-muted-foreground:    var(--muted-foreground);
+  --color-muted:    var(--muted);
+  --color-secondary-foreground:    var(--secondary-foreground);
+  --color-secondary:    var(--secondary);
+  --color-primary-foreground:    var(--primary-foreground);
+  --color-primary:    var(--primary);
+  --color-popover-foreground:    var(--popover-foreground);
+  --color-popover:    var(--popover);
+  --color-card-foreground:    var(--card-foreground);
+  --color-card:    var(--card);
+  --radius-sm:    calc(var(--radius) * 0.6);
+  --radius-md:    calc(var(--radius) * 0.8);
+  --radius-lg:    var(--radius);
+  --radius-xl:    calc(var(--radius) * 1.4);
+  --radius-2xl:    calc(var(--radius) * 1.8);
+  --radius-3xl:    calc(var(--radius) * 2.2);
+  --radius-4xl:    calc(var(--radius) * 2.6);
+}
+
+html {
+  background-color: var(--bg-page);
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-family: var(--font-inter), 'Inter', system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ============================================================
+   SCROLLBAR — ultra-thin, consistent
+   ============================================================ */
+::-webkit-scrollbar {
+  width: 3px;
+  height: 3px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2A2A2A;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3A3A3A;
+}
+
+/* ============================================================
+   TYPOGRAPHY UTILITIES
+   ============================================================ */
+
+.label-section {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text-inactive);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.mono {
+  font-family: var(--font-geist-mono), 'Geist Mono', 'JetBrains Mono', monospace;
+}
+
+/* ============================================================
+   PIPELINE BADGE UTILITIES
+   ============================================================ */
+
+.badge-otomotif {
+  background-color: var(--gold-bg);
+  border: 1px solid var(--gold-border);
+  color: var(--gold);
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-weight: 500;
+}
+
+.badge-agensi {
+  background-color: var(--violet-bg);
+  border: 1px solid var(--violet-border);
+  color: var(--violet);
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-weight: 500;
+}
+
+.badge-stage {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-card);
+  color: var(--text-inactive);
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.badge-won {
+  background-color: var(--success-bg);
+  border: 1px solid var(--success-border);
+  color: var(--success);
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.badge-lost {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-card);
+  color: var(--text-inactive);
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.badge-sla {
+  background-color: var(--danger-bg);
+  border: 1px solid var(--danger-border);
+  color: var(--danger);
+  font-size: 9px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* ============================================================
+   DOT INDICATORS
+   ============================================================ */
+
+.dot-gold {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background-color: var(--gold);
+  flex-shrink: 0;
+}
+
+.dot-violet {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background-color: var(--violet);
+  flex-shrink: 0;
+}
+
+.dot-success {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background-color: var(--success);
+  flex-shrink: 0;
+}
+
+.dot-danger {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background-color: var(--danger);
+  flex-shrink: 0;
+}
+
+.dot-neutral {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background-color: var(--border-input);
+  flex-shrink: 0;
+}
+
+/* ============================================================
+   KANBAN CARD
+   ============================================================ */
+
+.kanban-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.kanban-card:hover {
+  background-color: var(--bg-hover);
+  border-color: var(--border-input);
+}
+
+.kanban-card--sla {
+  border-left: 2px solid var(--danger) !important;
+}
+
+.kanban-card--dragging {
+  background-color: var(--bg-hover);
+  border-color: var(--border-focus);
+  opacity: 0.92;
+}
+
+/* ============================================================
+   ANIMATIONS
+   ============================================================ */
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fade-in 200ms ease forwards;
+}
+
+/* ============================================================
+   FOCUS VISIBLE
+   ============================================================ */
+
+*:focus-visible {
+  outline: 1px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.dark {
+  --background:    oklch(0.145 0 0);
+  --foreground:    oklch(0.985 0 0);
+  --card:    oklch(0.205 0 0);
+  --card-foreground:    oklch(0.985 0 0);
+  --popover:    oklch(0.205 0 0);
+  --popover-foreground:    oklch(0.985 0 0);
+  --primary:    oklch(0.922 0 0);
+  --primary-foreground:    oklch(0.205 0 0);
+  --secondary:    oklch(0.269 0 0);
+  --secondary-foreground:    oklch(0.985 0 0);
+  --muted:    oklch(0.269 0 0);
+  --muted-foreground:    oklch(0.708 0 0);
+  --accent:    oklch(0.269 0 0);
+  --accent-foreground:    oklch(0.985 0 0);
+  --destructive:    oklch(0.704 0.191 22.216);
+  --border:    oklch(1 0 0 / 10%);
+  --input:    oklch(1 0 0 / 15%);
+  --ring:    oklch(0.556 0 0);
+  --chart-1:    oklch(0.87 0 0);
+  --chart-2:    oklch(0.556 0 0);
+  --chart-3:    oklch(0.439 0 0);
+  --chart-4:    oklch(0.371 0 0);
+  --chart-5:    oklch(0.269 0 0);
+  --sidebar:    oklch(0.205 0 0);
+  --sidebar-foreground:    oklch(0.985 0 0);
+  --sidebar-primary:    oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground:    oklch(0.985 0 0);
+  --sidebar-accent:    oklch(0.269 0 0);
+  --sidebar-accent-foreground:    oklch(0.985 0 0);
+  --sidebar-border:    oklch(1 0 0 / 10%);
+  --sidebar-ring:    oklch(0.556 0 0);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
