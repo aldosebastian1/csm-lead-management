@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Inter, Geist_Mono } from 'next/font/google'
 import './globals.css'
+import { ToastProvider } from '@/components/ui/toast-provider'
 
 const inter = Inter({
   variable: '--font-inter',
@@ -15,10 +16,19 @@ const geistMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  title: 'NexLead — Dual Pipeline CRM',
+  title: {
+    default: 'NexLead — Dual Pipeline CRM',
+    template: '%s — NexLead',
+  },
   description:
     'Sistem manajemen prospek terpadu untuk bisnis Otomotif Chery dan Agensi Web. Satu Dashboard. Dua Bisnis. Nol Fragmentasi.',
   keywords: ['CRM', 'lead management', 'otomotif', 'agensi', 'pipeline'],
+  openGraph: {
+    title: 'NexLead — Dual Pipeline CRM',
+    description: 'Satu Dashboard. Dua Bisnis. Nol Fragmentasi.',
+    type: 'website',
+    locale: 'id_ID',
+  },
 }
 
 export default function RootLayout({
@@ -31,7 +41,11 @@ export default function RootLayout({
       lang="id"
       className={`${inter.variable} ${geistMono.variable} h-full`}
     >
-      <body className="h-full antialiased">{children}</body>
+      <body className="h-full antialiased">
+        <ToastProvider>
+          {children}
+        </ToastProvider>
+      </body>
     </html>
   )
 }
