@@ -7,7 +7,7 @@ import { useToast } from '@/components/ui/toast-provider'
 import type { KanbanDeal } from '@/lib/data/kanban'
 import {
   X, Phone, Mail, MessageCircle, Users, FileText, MessageSquare,
-  ExternalLink, CheckCircle2, XCircle, Loader2,
+  CheckCircle2, XCircle, Loader2,
 } from 'lucide-react'
 
 // ─── Types ────────────────────────────────────────────────────

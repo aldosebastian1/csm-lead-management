@@ -37,9 +37,10 @@ export default function Header({ title, showAddButton = false, onAddClick }: Hea
   const [results, setResults] = useState<SearchResult[]>([])
   const [focused, setFocused] = useState(false)
   const [loading, setLoading] = useState(false)
-  const [selIdx, setSelIdx] = useState(-1)
-  const router = useRouter()
+  const [selIdx,  setSelIdx]  = useState(-1)
   const pathname = usePathname()
+
+  const inputRef    = useRef<HTMLInputElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
   const debounced   = useDebounce(query, 280)
 

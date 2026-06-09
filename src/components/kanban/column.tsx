@@ -14,19 +14,10 @@ interface KanbanColumnProps {
   onAddClick?: () => void
 }
 
-function formatIDR(value: number): string {
-  if (value === 0) return 'Rp 0'
-  if (value >= 1_000_000_000) return `Rp ${(value / 1_000_000_000).toFixed(1)}M`
-  if (value >= 1_000_000) return `Rp ${Math.round(value / 1_000_000)}jt`
-  return `Rp ${Math.round(value / 1_000)}rb`
-}
-
 export default function KanbanColumn({
   stage, deals, pipelineColor, isLastStage, onCardClick, onAddClick
 }: KanbanColumnProps) {
   const { setNodeRef, isOver } = useDroppable({ id: stage.id })
-
-  const totalValue = deals.reduce((sum, d) => sum + d.value, 0)
 
   return (
     <div
