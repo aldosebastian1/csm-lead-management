@@ -8,6 +8,8 @@ import {
   Car,
   Globe,
   Users,
+  Settings,
+  HelpCircle,
   LogOut,
 } from 'lucide-react'
 
@@ -90,6 +92,42 @@ export default function Sidebar({ userEmail, userInitial, onNavClick }: SidebarP
           )
         })}
       </nav>
+
+      {/* Utilities */}
+      <div className="flex-shrink-0 px-2 py-2 space-y-[1px]">
+        <Link
+          href="/settings"
+          className="flex items-center gap-2.5 h-[34px] px-3 rounded text-[13px] transition-colors group"
+          style={{ color: 'var(--text-inactive)', backgroundColor: 'transparent', paddingLeft: '12px' }}
+          onMouseEnter={e => {
+            (e.currentTarget as HTMLElement).style.color = 'var(--text-secondary)'
+            ;(e.currentTarget as HTMLElement).style.backgroundColor = 'var(--bg-card)'
+          }}
+          onMouseLeave={e => {
+            (e.currentTarget as HTMLElement).style.color = 'var(--text-inactive)'
+            ;(e.currentTarget as HTMLElement).style.backgroundColor = 'transparent'
+          }}
+        >
+          <Settings size={14} strokeWidth={1.5} style={{ flexShrink: 0 }} />
+          <span className="flex-1 truncate">Settings</span>
+        </Link>
+        <Link
+          href="/support"
+          className="flex items-center gap-2.5 h-[34px] px-3 rounded text-[13px] transition-colors group"
+          style={{ color: 'var(--text-inactive)', backgroundColor: 'transparent', paddingLeft: '12px' }}
+          onMouseEnter={e => {
+            (e.currentTarget as HTMLElement).style.color = 'var(--text-secondary)'
+            ;(e.currentTarget as HTMLElement).style.backgroundColor = 'var(--bg-card)'
+          }}
+          onMouseLeave={e => {
+            (e.currentTarget as HTMLElement).style.color = 'var(--text-inactive)'
+            ;(e.currentTarget as HTMLElement).style.backgroundColor = 'transparent'
+          }}
+        >
+          <HelpCircle size={14} strokeWidth={1.5} style={{ flexShrink: 0 }} />
+          <span className="flex-1 truncate">Support</span>
+        </Link>
+      </div>
 
       {/* User + Logout */}
       <div
