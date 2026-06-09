@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 import {
   DndContext, DragOverlay, PointerSensor, useSensor, useSensors,
   type DragStartEvent, type DragEndEvent,
@@ -38,6 +38,12 @@ export default function KanbanBoard({ data, pipelineSlug }: KanbanBoardProps) {
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } })
   )
+
+  useEffect(() => {
+    const handleAdd = () => setShowAdd(true)
+    window.addEventListener('open-add-lead-modal', handleAdd)
+    return () => window.removeEventListener('open-add-lead-modal', handleAdd)
+  }, [])
 
   function handleDragStart(event: DragStartEvent) {
     setActiveDeal(event.active.data.current?.deal as KanbanDeal)
