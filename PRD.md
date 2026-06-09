@@ -4,7 +4,7 @@
 **Version:** 1.0  
 **Date:** June 2026  
 **Owner:** Bastian (Business Owner)  
-**Status:** Ready for Development  
+**Status:** 🔄 Development Phase — Week 1  
 
 ---
 
@@ -624,14 +624,15 @@ User can drag-drop between stages
 ## Technical Stack
 
 ### Frontend
-- **Framework:** Next.js 14+ (App Router)
-- **Language:** TypeScript (strict mode)
-- **Styling:** Tailwind CSS + Shadcn/ui
+- **Framework:** Next.js 14 (App Router) — **LOCKED**
+- **Language:** TypeScript strict mode — **LOCKED**
+- **Styling:** Tailwind CSS v3 — **LOCKED**
+- **Components:** Shadcn/ui (copy to `/components/ui/`, fully customizable) — **LOCKED**
 - **State Management:** React hooks + Context API
-- **Forms:** React Hook Form + Zod validation
-- **UI Components:** Shadcn/ui (pre-built, accessible)
-- **Kanban:** react-beautiful-dnd / @dnd-kit/core
-- **Charts:** Recharts (for dashboard metrics)
+- **Forms:** React Hook Form + Zod validation — **LOCKED**
+- **Kanban:** @dnd-kit/core + @dnd-kit/sortable — **LOCKED**
+- **Icons:** Lucide React (stroke 1.5, 16px default)
+- **Fonts:** Inter (UI) + Geist Mono (phone/IDR/codes)
 - **HTTP Client:** Fetch API (built-in)
 
 ### Backend
