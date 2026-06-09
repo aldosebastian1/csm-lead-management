@@ -209,15 +209,6 @@ export default function ContactsTable({ contacts }: { contacts: ContactRow[] }) 
   const paginated = filtered.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE)
   const totalPages = Math.ceil(filtered.length / PAGE_SIZE)
 
-  const cols: { key: SortKey; label: string; sortable?: boolean; width?: string }[] = [
-    { key: 'nama',         label: 'NAMA',        sortable: true, width: '200px' },
-    { key: 'created_at',   label: 'NO HP',       sortable: false              },
-    { key: 'active_deals', label: 'PIPELINE',    sortable: true               },
-    { key: 'total_value',  label: 'TOTAL NILAI', sortable: true, width: '120px' },
-    { key: 'last_activity',label: 'AKTIVITAS',   sortable: true, width: '100px' },
-    { key: 'created_at',   label: 'AKSI',        sortable: false, width: '80px' },
-  ]
-
   if (contacts.length === 0) {
     return (
       <div
