@@ -5,18 +5,26 @@ import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 
 // ─── Add Activity ──────────────────────────────────────────
-const AddActivitySchema = z.object({
-  deal_id:       z.string().uuid(),
-  activity_type: z.enum(['call', 'email', 'whatsapp', 'meeting', 'sms', 'note']),
-  subject:       z.string().optional(),
-  notes:         z.string().optional(),
-  is_outbound:   z.boolean().default(true),
-})
-
-export type AddActivityInput = z.infer<typeof AddActivitySchema>
+export type AddActivityInput = {
+  deal_id:       string
+  activity_type: 'call' | 'email' | 'whatsapp' | 'meeting' | 'sms' | 'note'
+  subject?:      string
+  notes?:        string
+  is_outbound:   boolean
+}
 
 export async function addActivity(input: AddActivityInput, pipelineSlug: string) {
   const supabase = await createClient()
+
+  const parsed = z.object({
+    deal_id:       z.string().uuid(),
+    activity_type: z.enum(['call', 'email', 'whatsapp', 'meeting', 'sms', 'note']),
+    subject:       z.string().optional(),
+    notes:         z.string().optional(),
+    is_outbound:   z.boolean().default(true),
+  }).safeParse(input)
+
+  if (!parsed.success) return { success: false, error: 'Invalid input' }
 
   const { data: authUser } = await supabase
     .from('auth_users').select('id').single()
@@ -35,20 +43,18 @@ export async function addActivity(input: AddActivityInput, pipelineSlug: string)
 }
 
 // ─── Update Deal ───────────────────────────────────────────
-const UpdateDealSchema = z.object({
-  deal_id:              z.string().uuid(),
-  contact_id:           z.string().uuid(),
-  title:                z.string().min(2),
-  value:                z.preprocess(v => Number(v) || 0, z.number().min(0)),
-  expected_close_date:  z.string().optional(),
-  phone:                z.string().min(8),
-  email:                z.string().email().optional().or(z.literal('')),
-  alamat:               z.string().optional(),
-  unit_model:           z.string().optional(),
-  project_scope:        z.string().optional(),
-})
-
-export type UpdateDealInput = z.infer<typeof UpdateDealSchema>
+export type UpdateDealInput = {
+  deal_id:             string
+  contact_id:          string
+  title:               string
+  value:               number
+  expected_close_date?: string
+  phone:               string
+  email?:              string
+  alamat?:             string
+  unit_model?:         string
+  project_scope?:      string
+}
 
 export async function updateDeal(input: UpdateDealInput, pipelineSlug: string) {
   const supabase = await createClient()
