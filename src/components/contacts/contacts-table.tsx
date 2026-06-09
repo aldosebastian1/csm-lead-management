@@ -235,14 +235,16 @@ export default function ContactsTable({ contacts }: { contacts: ContactRow[] }) 
       />
 
       {/* Table */}
-      <div className="rounded-md overflow-hidden" style={{ border: '1px solid var(--border-card)' }}>
+      {/* Table container with horizontal scroll */}
+      <div className="overflow-x-auto relative rounded-md" style={{ border: '1px solid var(--border-card)', backgroundColor: 'var(--bg-app)' }}>
         {/* Header */}
         <div
-          className="grid text-left"
+          className="grid text-left sticky top-0 z-10"
           style={{
-            gridTemplateColumns: '200px 1fr 1fr 120px 100px 80px',
-            backgroundColor: 'var(--bg-card)',
+            gridTemplateColumns: '240px 140px minmax(200px, 1fr) 120px 100px 80px',
+            backgroundColor: 'var(--bg-root)',
             borderBottom: '1px solid var(--border-card)',
+            minWidth: '900px',
           }}
         >
           {[
@@ -255,11 +257,13 @@ export default function ContactsTable({ contacts }: { contacts: ContactRow[] }) 
           ].map(col => (
             <div
               key={`${col.key}-${col.label}`}
-              className="px-4 py-2.5 flex items-center gap-1"
+              className="px-4 py-2 flex items-center gap-1 group transition-colors hover:text-[var(--text-primary)]"
               onClick={() => col.sort && handleSort(col.key)}
               style={{ cursor: col.sort ? 'pointer' : 'default' }}
             >
-              <span className="label-section">{col.label}</span>
+              <span className="text-[10px] font-medium tracking-widest uppercase text-[var(--text-muted)] group-hover:text-[var(--text-primary)] transition-colors">
+                {col.label}
+              </span>
               {col.sort && <SortIcon col={col.key} sortKey={sortKey} dir={sortDir} />}
             </div>
           ))}
@@ -281,73 +285,67 @@ export default function ContactsTable({ contacts }: { contacts: ContactRow[] }) 
             return (
               <div
                 key={contact.id}
-                className="grid transition-colors"
+                className="grid transition-colors group h-[44px] items-center"
                 style={{
-                  gridTemplateColumns: '200px 1fr 1fr 120px 100px 80px',
-                  backgroundColor: 'var(--bg-card)',
-                  borderTop: idx > 0 ? '1px solid var(--border-card)' : undefined,
+                  gridTemplateColumns: '240px 140px minmax(200px, 1fr) 120px 100px 80px',
+                  backgroundColor: 'var(--bg-app)',
+                  borderBottom: idx < paginated.length - 1 ? '1px solid var(--border-faint)' : undefined,
+                  minWidth: '900px',
                 }}
                 onMouseEnter={e => { (e.currentTarget as HTMLElement).style.backgroundColor = 'var(--bg-hover)' }}
-                onMouseLeave={e => { (e.currentTarget as HTMLElement).style.backgroundColor = 'var(--bg-card)' }}
+                onMouseLeave={e => { (e.currentTarget as HTMLElement).style.backgroundColor = 'var(--bg-app)' }}
               >
                 {/* Nama */}
-                <div className="px-4 py-3">
+                <div className="px-4 flex flex-col justify-center min-w-0">
                   <p className="text-[13px] font-medium truncate" style={{ color: 'var(--text-primary)' }}>
                     {contact.nama}
                   </p>
                   {contact.email && (
-                    <p className="text-[11px] truncate mt-0.5" style={{ color: 'var(--text-muted)' }}>
+                    <p className="text-[11px] truncate" style={{ color: 'var(--text-muted)' }}>
                       {contact.email}
                     </p>
                   )}
                 </div>
 
                 {/* Phone */}
-                <div className="px-4 py-3 flex items-center">
-                  <span className="text-[12px] mono" style={{ color: 'var(--text-secondary)' }}>
+                <div className="px-4 flex items-center">
+                  <span className="text-[11px] font-mono" style={{ color: 'var(--text-muted)' }}>
                     {contact.phone}
                   </span>
                 </div>
 
                 {/* Pipeline deals */}
-                <div className="px-4 py-3 flex items-center">
+                <div className="px-4 flex items-center min-w-0">
                   <DealBadges deals={contact.deals} />
                 </div>
 
                 {/* Total value */}
-                <div className="px-4 py-3 flex items-center">
+                <div className="px-4 flex items-center">
                   <span
-                    className="text-[13px] mono"
-                    style={{ color: contact.total_value > 0 ? 'var(--text-primary)' : 'var(--text-faint)' }}
+                    className="text-[11px] font-mono"
+                    style={{ color: contact.total_value > 0 ? 'var(--text-muted)' : 'var(--text-faint)' }}
                   >
                     {formatIDR(contact.total_value)}
                   </span>
                 </div>
 
                 {/* Last activity */}
-                <div className="px-4 py-3 flex items-center">
+                <div className="px-4 flex items-center">
                   <span className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
                     {timeAgo(contact.last_activity)}
                   </span>
                 </div>
 
                 {/* Actions */}
-                <div className="px-4 py-3 flex items-center gap-2">
+                <div className="px-4 flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
                   <a
                     href={`https://wa.me/${waPhone}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     title="Buka WhatsApp"
-                    className="w-[28px] h-[28px] rounded flex items-center justify-center transition-colors"
-                    style={{
-                      backgroundColor: 'var(--success-bg)',
-                      border:          '1px solid var(--success-border)',
-                      color:           'var(--success)',
-                    }}
-                    onMouseEnter={e => { (e.currentTarget as HTMLElement).style.opacity = '0.8' }}
-                    onMouseLeave={e => { (e.currentTarget as HTMLElement).style.opacity = '1' }}
+                    className="w-[26px] h-[26px] rounded-[3px] flex items-center justify-center transition-colors text-[var(--text-muted)] hover:text-[var(--success)] hover:bg-[var(--bg-elevated)]"
                   >
-                    <MessageCircle size={13} />
+                    <MessageCircle size={14} />
                   </a>
                 </div>
               </div>
