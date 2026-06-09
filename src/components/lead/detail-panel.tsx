@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useTransition } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { addActivity, closeDeal } from '@/lib/actions/lead'
+import { useToast } from '@/components/ui/toast-provider'
 import type { KanbanDeal } from '@/lib/data/kanban'
 import {
   X, Phone, Mail, MessageCircle, Users, FileText, MessageSquare,
@@ -136,6 +137,7 @@ function AddActivityForm({
   const [notes,   setNotes]   = useState('')
   const [isPending, startTransition] = useTransition()
   const [error, setError] = useState<string | null>(null)
+  const { toast } = useToast()
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -147,9 +149,11 @@ function AddActivityForm({
       )
       if (res.success) {
         setNotes('')
+        toast('Aktivitas berhasil dicatat', 'success')
         onSuccess()
       } else {
         setError(res.error ?? 'Gagal menyimpan')
+        toast(res.error ?? 'Gagal menyimpan aktivitas', 'error')
       }
     })
   }
@@ -230,6 +234,7 @@ export default function LeadDetailPanel({
   const [activities, setActivities] = useState<Activity[]>([])
   const [loading,    setLoading]    = useState(true)
   const [isPending,  startTransition] = useTransition()
+  const { toast } = useToast()
 
   const supabase = createClient()
 
@@ -257,8 +262,13 @@ export default function LeadDetailPanel({
 
   function handleCloseDeal(isWon: boolean) {
     startTransition(async () => {
-      await closeDeal(deal.id, isWon, pipelineSlug)
-      onClose()
+      const res = await closeDeal(deal.id, isWon, pipelineSlug)
+      if (res.success) {
+        toast(isWon ? '🎉 Closed Won — deal berhasil ditutup!' : 'Deal ditutup sebagai Lost', isWon ? 'success' : 'info')
+        onClose()
+      } else {
+        toast(res.error ?? 'Gagal menutup deal', 'error')
+      }
     })
   }
 
