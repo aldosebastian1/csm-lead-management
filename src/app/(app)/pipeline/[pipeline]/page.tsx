@@ -60,9 +60,3 @@ export default async function PipelinePage({ params }: PageProps) {
   )
 }
 
-export async function generateStaticParams() {
-  return [
-    { pipeline: 'otomotif' },
-    { pipeline: 'agensi' },
-  ]
-}
