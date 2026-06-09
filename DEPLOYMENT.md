@@ -1,5 +1,5 @@
 # 🚀 DEPLOYMENT Guide
-## CRM OmniPipeline - Setup & Deployment Instructions
+## NexLead - Setup & Deployment Instructions
 
 **Version:** 1.0  
 **Last Updated:** June 2026  
