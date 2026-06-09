@@ -258,9 +258,6 @@ In project root, create `.env.local`:
 NEXT_PUBLIC_SUPABASE_URL=https://xxxxxxxxxx.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 
-# Server-side only (never expose to frontend)
-SUPABASE_SERVICE_ROLE_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
-
 # Optional: Sentry (Phase 2)
 NEXT_PUBLIC_SENTRY_DSN=
 
@@ -276,9 +273,6 @@ Create `.env.example` (template for team):
 # Public (safe to expose)
 NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
-
-# Secret (never commit)
-SUPABASE_SERVICE_ROLE_KEY=
 ```
 
 ### Step 3: Verify `.gitignore`
@@ -421,7 +415,6 @@ In Vercel project settings:
 ```
 NEXT_PUBLIC_SUPABASE_URL = https://xxxxxxxxxx.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
-SUPABASE_SERVICE_ROLE_KEY = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 ```
 
 3. Click **"Save"**
@@ -604,7 +597,7 @@ CREATE POLICY contacts_user_access ON contacts
 
 **Solution:**
 1. Check Vercel → Settings → Environment Variables
-2. Verify `NEXT_PUBLIC_SUPABASE_*` and `SUPABASE_SERVICE_ROLE_KEY`
+2. Verify `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 3. Redeploy after adding variables
 
 ### Issue: "Database connection timeout"
