@@ -6,6 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { X, Loader2 } from 'lucide-react'
 import { updateDeal } from '@/lib/actions/lead'
+import { useToast } from '@/components/ui/toast-provider'
 import type { KanbanDeal } from '@/lib/data/kanban'
 
 const schema = z.object({
@@ -76,6 +77,7 @@ export default function EditLeadModal({
 }: EditLeadModalProps) {
   const [isPending, startTransition] = useTransition()
   const [serverError, setServerError] = useState<string | null>(null)
+  const { toast } = useToast()
 
   const { register, handleSubmit, formState: { errors } } = useForm({
     resolver: zodResolver(schema),
@@ -111,6 +113,7 @@ export default function EditLeadModal({
         pipelineSlug
       )
       if (res.success) {
+        toast('Lead berhasil diperbarui', 'success')
         onClose()
       } else {
         setServerError(res.error ?? 'Gagal menyimpan')
