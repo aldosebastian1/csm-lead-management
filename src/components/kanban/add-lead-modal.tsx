@@ -85,206 +85,143 @@ export default function AddLeadModal({ pipeline, stages, pipelineSlug, onClose }
     >
       {/* Modal */}
       <div
-        className="w-[440px] rounded-md shadow-2xl animate-fade-in"
+        className="w-[540px] rounded-[7px] flex flex-col shadow-2xl animate-fade-in"
         style={{
-          backgroundColor: 'var(--bg-card)',
-          border: '1px solid var(--border-input)',
+          backgroundColor: 'var(--bg-surface)',
+          border: '1px solid var(--border-subtle)',
         }}
       >
         {/* Header */}
-        <div
-          className="flex items-center justify-between px-5 py-4"
-          style={{ borderBottom: '1px solid var(--border-card)' }}
-        >
-          <div className="flex items-center gap-2">
-            <div
-              className="w-1.5 h-1.5 rounded-full"
-              style={{ backgroundColor: pipeline.color }}
-            />
-            <span className="text-[13px] font-semibold" style={{ color: 'var(--text-primary)' }}>
-              Tambah Lead — {pipeline.name}
-            </span>
-          </div>
+        <div className="px-[28px] pt-[24px] pb-[16px] flex flex-col gap-1 relative border-b border-[var(--border-faint)]">
           <button
             onClick={onClose}
-            className="w-6 h-6 flex items-center justify-center rounded transition-colors"
-            style={{ color: 'var(--text-inactive)' }}
-            onMouseEnter={e => { (e.currentTarget as HTMLElement).style.color = 'var(--text-primary)' }}
-            onMouseLeave={e => { (e.currentTarget as HTMLElement).style.color = 'var(--text-inactive)' }}
+            className="absolute top-[24px] right-[28px] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors h-6 w-6 flex items-center justify-center rounded hover:bg-[var(--bg-elevated)]"
           >
-            <X size={14} />
+            <X size={18} />
           </button>
+          <h2 className="text-[16px] font-semibold text-[#F5F5F5]">Tambah Lead Baru</h2>
+          <p className="text-[12px] text-[var(--text-muted)]">Prospek masuk ke {firstStage?.name} pada pipeline {pipeline.name}.</p>
         </div>
 
         {/* Form */}
-        <form onSubmit={handleSubmit(onSubmit)} className="px-5 py-5 space-y-4">
-
-          {/* Section: Kontak */}
-          <div>
-            <p className="label-section mb-3">INFORMASI KONTAK</p>
-            <div className="space-y-3">
-              {/* Nama */}
-              <div>
-                <label className="label-section block mb-1">NAMA *</label>
+        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col">
+          <div className="px-[28px] py-[20px] overflow-y-auto max-h-[calc(100vh-200px)] space-y-5">
+            
+            {/* Section: Kontak */}
+            <div className="flex flex-col gap-[16px]">
+              <h3 className="text-[9px] uppercase tracking-[0.08em] font-medium text-[var(--text-faint)] mb-[-4px]">Kontak</h3>
+              
+              <div className="flex flex-col gap-1.5 w-full">
+                <label className="text-[10px] tracking-[0.08em] font-medium text-[var(--text-muted)] uppercase">Nama Lengkap *</label>
                 <input
                   {...register('nama')}
-                  placeholder="Budi Santoso"
-                  className="w-full h-[36px] px-3 text-[13px] rounded outline-none transition-colors"
-                  style={{
-                    backgroundColor: 'var(--bg-page)',
-                    border: `1px solid ${errors.nama ? 'var(--danger)' : 'var(--border-input)'}`,
-                    color: 'var(--text-primary)',
-                  }}
+                  placeholder="Masukkan nama lengkap"
+                  className="h-[34px] w-full bg-[var(--bg-sidebar)] border border-[var(--border-subtle)] rounded-[5px] px-3 text-[13px] text-[var(--text-primary)] focus:border-[var(--border-default)] transition-colors outline-none"
                 />
-                {errors.nama && <p className="text-[11px] mt-1" style={{ color: 'var(--danger)' }}>{errors.nama.message}</p>}
+                {errors.nama && <p className="text-[10px] text-[var(--danger)] font-medium">{errors.nama.message}</p>}
               </div>
 
-              {/* Phone */}
-              <div>
-                <label className="label-section block mb-1">NO. HP *</label>
-                <input
-                  {...register('phone')}
-                  placeholder="08123456789"
-                  className="w-full h-[36px] px-3 text-[13px] rounded outline-none transition-colors"
-                  style={{
-                    backgroundColor: 'var(--bg-page)',
-                    border: `1px solid ${errors.phone ? 'var(--danger)' : 'var(--border-input)'}`,
-                    color: 'var(--text-primary)',
-                  }}
-                />
-                {errors.phone && <p className="text-[11px] mt-1" style={{ color: 'var(--danger)' }}>{errors.phone.message}</p>}
-              </div>
-
-              {/* Email */}
-              <div>
-                <label className="label-section block mb-1">EMAIL (opsional)</label>
-                <input
-                  {...register('email')}
-                  type="email"
-                  placeholder="budi@email.com"
-                  className="w-full h-[36px] px-3 text-[13px] rounded outline-none transition-colors"
-                  style={{
-                    backgroundColor: 'var(--bg-page)',
-                    border: `1px solid ${errors.email ? 'var(--danger)' : 'var(--border-input)'}`,
-                    color: 'var(--text-primary)',
-                  }}
-                />
+              <div className="flex gap-4 w-full">
+                <div className="flex flex-col gap-1.5 w-1/2">
+                  <label className="text-[10px] tracking-[0.08em] font-medium text-[var(--text-muted)] uppercase">Nomor WhatsApp *</label>
+                  <input
+                    {...register('phone')}
+                    placeholder="08123456789"
+                    className="h-[34px] w-full bg-[var(--bg-sidebar)] border border-[var(--border-subtle)] rounded-[5px] px-3 font-mono text-[13px] text-[var(--text-primary)] focus:border-[var(--border-default)] transition-colors outline-none"
+                  />
+                  {errors.phone && <p className="text-[10px] text-[var(--danger)] font-medium">{errors.phone.message}</p>}
+                </div>
+                <div className="flex flex-col gap-1.5 w-1/2">
+                  <div className="flex items-center gap-2">
+                    <label className="text-[10px] tracking-[0.08em] font-medium text-[var(--text-muted)] uppercase">Email</label>
+                    <span className="px-[4px] py-[1px] border border-[var(--border-faint)] rounded-[3px] text-[8px] text-[var(--text-faint)] uppercase font-medium">Opsional</span>
+                  </div>
+                  <input
+                    {...register('email')}
+                    type="email"
+                    placeholder="email@contoh.com"
+                    className="h-[34px] w-full bg-[var(--bg-sidebar)] border border-[var(--border-subtle)] rounded-[5px] px-3 text-[13px] text-[var(--text-primary)] focus:border-[var(--border-default)] transition-colors outline-none"
+                  />
+                  {errors.email && <p className="text-[10px] text-[var(--danger)] font-medium">{errors.email.message}</p>}
+                </div>
               </div>
             </div>
-          </div>
 
-          {/* Divider */}
-          <div style={{ height: '1px', backgroundColor: 'var(--border-card)' }} />
+            <div className="w-full h-px bg-[var(--border-faint)]" />
 
-          {/* Section: Deal */}
-          <div>
-            <p className="label-section mb-3">
-              DETAIL LEAD — MASUK KE <span style={{ color: pipeline.color }}>{firstStage?.name}</span>
-            </p>
-            <div className="space-y-3">
-              {/* Title */}
-              <div>
-                <label className="label-section block mb-1">JUDUL LEAD *</label>
+            {/* Section: Deal */}
+            <div className="flex flex-col gap-[16px]">
+              <h3 className="text-[9px] uppercase tracking-[0.08em] font-medium text-[var(--text-faint)] mb-[-4px]">Detail Deal</h3>
+
+              <div className="flex flex-col gap-1.5 w-full">
+                <label className="text-[10px] tracking-[0.08em] font-medium text-[var(--text-muted)] uppercase">Judul Lead *</label>
                 <input
                   {...register('title')}
                   placeholder={otomotif ? 'Minat Chery Tiggo 5x' : 'Website Company Profile'}
-                  className="w-full h-[36px] px-3 text-[13px] rounded outline-none"
-                  style={{
-                    backgroundColor: 'var(--bg-page)',
-                    border: `1px solid ${errors.title ? 'var(--danger)' : 'var(--border-input)'}`,
-                    color: 'var(--text-primary)',
-                  }}
+                  className="h-[34px] w-full bg-[var(--bg-sidebar)] border border-[var(--border-subtle)] rounded-[5px] px-3 text-[13px] text-[var(--text-primary)] focus:border-[var(--border-default)] transition-colors outline-none"
                 />
-                {errors.title && <p className="text-[11px] mt-1" style={{ color: 'var(--danger)' }}>{errors.title.message}</p>}
+                {errors.title && <p className="text-[10px] text-[var(--danger)] font-medium">{errors.title.message}</p>}
               </div>
 
-              {/* Value */}
-              <div>
-                <label className="label-section block mb-1">ESTIMASI NILAI (IDR)</label>
-                <input
-                  {...register('value')}
-                  type="number"
-                  placeholder="300000000"
-                  min="0"
-                  className="w-full h-[36px] px-3 text-[13px] rounded outline-none mono"
-                  style={{
-                    backgroundColor: 'var(--bg-page)',
-                    border: '1px solid var(--border-input)',
-                    color: 'var(--text-primary)',
-                  }}
-                />
+              <div className="flex gap-4 w-full">
+                <div className="flex flex-col gap-1.5 w-1/2">
+                  <label className="text-[10px] tracking-[0.08em] font-medium text-[var(--text-muted)] uppercase">Nilai Deal (IDR)</label>
+                  <input
+                    {...register('value')}
+                    type="number"
+                    placeholder="0"
+                    min="0"
+                    className="h-[34px] w-full bg-[var(--bg-sidebar)] border border-[var(--border-subtle)] rounded-[5px] px-3 font-mono text-[13px] text-[var(--text-primary)] focus:border-[var(--border-default)] transition-colors outline-none"
+                  />
+                  {errors.value && <p className="text-[10px] text-[var(--danger)] font-medium">{errors.value.message}</p>}
+                </div>
+                <div className="flex flex-col gap-1.5 w-1/2">
+                  {otomotif ? (
+                    <>
+                      <label className="text-[10px] tracking-[0.08em] font-medium text-[var(--text-muted)] uppercase">Model Unit</label>
+                      <input
+                        {...register('unit_model')}
+                        placeholder="Chery Tiggo 5x Pro"
+                        className="h-[34px] w-full bg-[var(--bg-sidebar)] border border-[var(--border-subtle)] rounded-[5px] px-3 text-[13px] text-[var(--text-primary)] focus:border-[var(--border-default)] transition-colors outline-none"
+                      />
+                    </>
+                  ) : (
+                    <>
+                      <label className="text-[10px] tracking-[0.08em] font-medium text-[var(--text-muted)] uppercase">Scope Project</label>
+                      <input
+                        {...register('project_scope')}
+                        placeholder="Website company profile"
+                        className="h-[34px] w-full bg-[var(--bg-sidebar)] border border-[var(--border-subtle)] rounded-[5px] px-3 text-[13px] text-[var(--text-primary)] focus:border-[var(--border-default)] transition-colors outline-none"
+                      />
+                    </>
+                  )}
+                </div>
               </div>
-
-              {/* Pipeline-specific fields */}
-              {otomotif && (
-                <div>
-                  <label className="label-section block mb-1">MODEL UNIT</label>
-                  <input
-                    {...register('unit_model')}
-                    placeholder="Chery Tiggo 5x Pro"
-                    className="w-full h-[36px] px-3 text-[13px] rounded outline-none"
-                    style={{
-                      backgroundColor: 'var(--bg-page)',
-                      border: '1px solid var(--border-input)',
-                      color: 'var(--text-primary)',
-                    }}
-                  />
-                </div>
-              )}
-
-              {!otomotif && (
-                <div>
-                  <label className="label-section block mb-1">SCOPE PROJECT</label>
-                  <input
-                    {...register('project_scope')}
-                    placeholder="Website company profile + CMS"
-                    className="w-full h-[36px] px-3 text-[13px] rounded outline-none"
-                    style={{
-                      backgroundColor: 'var(--bg-page)',
-                      border: '1px solid var(--border-input)',
-                      color: 'var(--text-primary)',
-                    }}
-                  />
-                </div>
+              
+              {/* Server error */}
+              {serverError && (
+                <p className="text-[12px] px-3 py-2 rounded mt-2" style={{ color: 'var(--danger)', backgroundColor: 'var(--danger-bg)' }}>
+                  {serverError}
+                </p>
               )}
             </div>
           </div>
-
-          {/* Server error */}
-          {serverError && (
-            <p className="text-[12px] px-3 py-2 rounded" style={{ color: 'var(--danger)', backgroundColor: 'var(--danger-bg)' }}>
-              {serverError}
-            </p>
-          )}
-
-          {/* Actions */}
-          <div className="flex gap-2 pt-1">
+          
+          {/* Footer Area */}
+          <div className="px-[28px] py-[16px] border-t border-[var(--border-faint)] flex justify-end items-center gap-3 bg-[var(--bg-surface)] rounded-b-[7px]">
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 h-[36px] rounded text-[13px] transition-colors"
-              style={{
-                backgroundColor: 'var(--bg-page)',
-                border: '1px solid var(--border-input)',
-                color: 'var(--text-secondary)',
-              }}
+              className="h-[32px] px-4 rounded border border-[var(--border-subtle)] bg-transparent text-[var(--text-muted)] text-[13px] hover:text-[var(--text-primary)] hover:border-[var(--border-default)] transition-colors outline-none"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={isPending}
-              className="flex-1 h-[36px] rounded text-[13px] font-medium transition-colors flex items-center justify-center gap-2"
-              style={{
-                backgroundColor: isPending ? 'var(--text-secondary)' : 'var(--text-primary)',
-                color: 'var(--text-inverted)',
-              }}
+              className="h-[32px] px-4 rounded bg-[#F5F5F5] text-[#0A0A0A] text-[13px] font-medium hover:bg-white transition-colors flex items-center justify-center gap-1.5 outline-none"
             >
-              {isPending ? (
-                <><Loader2 size={13} className="animate-spin" /> Menyimpan...</>
-              ) : (
-                'Simpan Lead'
-              )}
+              {isPending ? <Loader2 size={13} className="animate-spin" /> : 'Simpan Lead'}
             </button>
           </div>
         </form>
