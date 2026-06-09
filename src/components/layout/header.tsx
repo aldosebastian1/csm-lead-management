@@ -1,7 +1,7 @@
 'use client'
 
 import { Search, Plus, Phone, FileText, X } from 'lucide-react'
-import { useState, useRef, useEffect, useCallback } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 
