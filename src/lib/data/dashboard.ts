@@ -107,7 +107,7 @@ async function getPipelineSummaries(): Promise<PipelineSummary[]> {
     .select('id, pipeline_id, stage_id, value, is_won')
 
   const summaries: PipelineSummary[] = pipelines.map(pipeline => {
-    const stages = pipeline.stages as unknown as { id: string; name: string; stage_order: number }[]
+    const stages = (pipeline.stages || []) as unknown as { id: string; name: string; stage_order: number }[]
     const pipelineDeals = (deals || []).filter(d => d.pipeline_id === pipeline.id)
 
     const stagesWithCount = stages
