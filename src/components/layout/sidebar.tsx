@@ -12,8 +12,9 @@ import {
 } from 'lucide-react'
 
 interface SidebarProps {
-  userEmail: string
-  userInitial: string
+  userEmail:    string
+  userInitial:  string
+  onNavClick?:  () => void
 }
 
 const navItems = [
@@ -23,7 +24,7 @@ const navItems = [
   { label: 'Semua Kontak',   href: '/contacts',            icon: Users   },
 ]
 
-export default function Sidebar({ userEmail, userInitial }: SidebarProps) {
+export default function Sidebar({ userEmail, userInitial, onNavClick }: SidebarProps) {
   const pathname = usePathname()
 
   return (
@@ -63,6 +64,7 @@ export default function Sidebar({ userEmail, userInitial }: SidebarProps) {
                 borderLeft: `2px solid ${isActive ? 'var(--text-primary)' : 'transparent'}`,
                 paddingLeft: '10px',
               }}
+              onClick={onNavClick}
               onMouseEnter={e => {
                 if (!isActive) {
                   (e.currentTarget as HTMLElement).style.color = 'var(--text-secondary)'
