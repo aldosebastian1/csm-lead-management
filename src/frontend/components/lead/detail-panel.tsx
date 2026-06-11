@@ -2,12 +2,12 @@
 
 import { useState, useEffect, useCallback, useTransition } from 'react'
 import { createClient } from '@/backend/supabase/client'
-import { addActivity, closeDeal } from '@/backend/actions/lead'
+import { addActivity, closeDeal, deleteDeal, deleteActivity } from '@/backend/actions/lead'
 import { useToast } from '@/frontend/components/ui/toast-provider'
 import type { KanbanDeal } from '@/backend/data/kanban'
 import {
   X, Phone, Mail, MessageCircle, Users, FileText, MessageSquare,
-  CheckCircle2, XCircle, Loader2,
+  CheckCircle2, XCircle, Loader2, Trash2
 } from 'lucide-react'
 
 // ─── Types ────────────────────────────────────────────────────
@@ -66,7 +66,7 @@ function Divider() {
 }
 
 // ─── Activity Timeline ────────────────────────────────────────
-function ActivityTimeline({ activities }: { activities: Activity[] }) {
+function ActivityTimeline({ activities, onDelete }: { activities: Activity[], onDelete: (id: string) => void }) {
   if (activities.length === 0) {
     return (
       <div className="py-6 text-center">
@@ -82,7 +82,7 @@ function ActivityTimeline({ activities }: { activities: Activity[] }) {
         const meta = ACTIVITY_META[activity.activity_type]
         const Icon = meta.icon
         return (
-          <div key={activity.id} className="flex gap-3">
+          <div key={activity.id} className="flex gap-3 group">
             {/* Icon + line */}
             <div className="flex flex-col items-center gap-1">
               <div
@@ -106,6 +106,13 @@ function ActivityTimeline({ activities }: { activities: Activity[] }) {
                 <span className="text-[10px]" style={{ color: 'var(--text-muted)' }}>
                   {timeAgo(activity.created_at)}
                 </span>
+                <button 
+                  onClick={() => onDelete(activity.id)}
+                  className="ml-2 opacity-0 group-hover:opacity-100 transition-opacity p-0.5 rounded text-[var(--danger)] hover:bg-[var(--bg-hover)]"
+                  title="Hapus aktivitas"
+                >
+                  <Trash2 size={11} />
+                </button>
               </div>
               {activity.subject && (
                 <p className="text-[12px]" style={{ color: 'var(--text-primary)' }}>
@@ -278,6 +285,32 @@ export default function LeadDetailPanel({
     })
   }
 
+  function handleDeleteDeal() {
+    if (!window.confirm('Yakin ingin menghapus lead ini beserta seluruh datanya?')) return
+    startTransition(async () => {
+      const res = await deleteDeal(deal.id, pipelineSlug)
+      if (res.success) {
+        toast('Lead berhasil dihapus', 'success')
+        onClose()
+      } else {
+        toast(res.error ?? 'Gagal menghapus lead', 'error')
+      }
+    })
+  }
+
+  function handleDeleteActivity(activityId: string) {
+    if (!window.confirm('Hapus aktivitas ini?')) return
+    startTransition(async () => {
+      const res = await deleteActivity(activityId, pipelineSlug)
+      if (res.success) {
+        toast('Aktivitas dihapus', 'success')
+        setActivities(prev => prev.filter(a => a.id !== activityId))
+      } else {
+        toast(res.error ?? 'Gagal menghapus aktivitas', 'error')
+      }
+    })
+  }
+
   const waPhone = contact?.phone.replace(/\D/g, '')
 
   return (
@@ -376,6 +409,15 @@ export default function LeadDetailPanel({
               style={{ borderColor: 'rgba(229,72,77,0.3)', color: 'var(--danger)' }}
             >
               <XCircle size={14} /> Kalah
+            </button>
+            <button
+              onClick={handleDeleteDeal}
+              disabled={isPending}
+              className="bg-transparent h-[30px] px-2.5 rounded-[5px] flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)]"
+              style={{ color: 'var(--danger)' }}
+              title="Hapus Deal"
+            >
+              <Trash2 size={14} />
             </button>
           </div>
         </div>
@@ -490,7 +532,7 @@ export default function LeadDetailPanel({
                 ))}
               </div>
             ) : (
-              <ActivityTimeline activities={activities} />
+              <ActivityTimeline activities={activities} onDelete={handleDeleteActivity} />
             )}
           </div>
 
