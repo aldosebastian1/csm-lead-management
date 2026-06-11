@@ -126,23 +126,7 @@ export interface ActivityMetadata {
 }
 
 // --- Extended / Joined Types ---
-
-export interface DealFull extends Deal {
-  contact: Contact
-  pipeline: Pipeline
-  stage: Stage
-  last_activity_at: string | null
-}
-
-export interface KanbanColumn {
-  stage: Stage
-  deals: DealFull[]
-}
-
-export interface KanbanBoard {
-  pipeline: Pipeline
-  columns: KanbanColumn[]
-}
+// Note: Kanban flat data types are now managed natively in src/backend/data/kanban.ts
 
 // --- Pipeline Constants ---
 
