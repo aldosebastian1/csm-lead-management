@@ -13,10 +13,12 @@ export async function moveDeal(dealId: string, newStageId: string, pipelineSlug:
     .update({ stage_id: newStageId })
     .eq('id', dealId)
 
-  if (error) throw new Error(error.message)
+  if (error) return { success: false, error: error.message }
 
   revalidatePath(`/pipeline/${pipelineSlug}`)
   revalidatePath('/dashboard')
+  
+  return { success: true }
 }
 
 // ─── Add Lead Schema ────────────────────────────────────────
