@@ -12,6 +12,7 @@ import KanbanCard from './card'
 import AddLeadModal from './add-lead-modal'
 import LeadDetailPanel from '@/frontend/components/lead/detail-panel'
 import EditLeadModal from '@/frontend/components/lead/edit-lead-modal'
+import { useToast } from '@/frontend/components/ui/toast-provider'
 
 interface ContactForEdit {
   id:    string
@@ -34,6 +35,7 @@ export default function KanbanBoard({ data, pipelineSlug }: KanbanBoardProps) {
   const [showAdd,      setShowAdd]      = useState(false)
   const [detailDeal,   setDetailDeal]   = useState<KanbanDeal | null>(null)
   const [editDeal,     setEditDeal]     = useState<{ deal: KanbanDeal; contact: ContactForEdit } | null>(null)
+  const { toast } = useToast()
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } })
@@ -65,9 +67,14 @@ export default function KanbanBoard({ data, pipelineSlug }: KanbanBoardProps) {
     })
 
     try {
-      await moveDeal(deal.id, newStageId, pipelineSlug)
+      const res = await moveDeal(deal.id, newStageId, pipelineSlug)
+      if (!res.success) {
+        setDealsByStage(data.dealsByStage)
+        toast(res.error ?? 'Gagal memindah prospek', 'error')
+      }
     } catch {
       setDealsByStage(data.dealsByStage)
+      toast('Terjadi kesalahan jaringan', 'error')
     }
   }
 
