@@ -1,6 +1,6 @@
 'use server'
 
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/backend/supabase/server'
 
 export interface ContactDeal {
   id:             string

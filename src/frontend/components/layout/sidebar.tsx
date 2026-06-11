@@ -2,7 +2,7 @@
 
 import { usePathname } from 'next/navigation'
 import Link from 'next/link'
-import { logout } from '@/lib/actions/auth'
+import { logout } from '@/backend/actions/auth'
 import {
   LayoutDashboard,
   Car,

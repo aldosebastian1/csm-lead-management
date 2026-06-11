@@ -1,4 +1,4 @@
-import Header from '@/components/layout/header'
+import Header from '@/frontend/components/layout/header'
 
 export default function SupportPage() {
   return (

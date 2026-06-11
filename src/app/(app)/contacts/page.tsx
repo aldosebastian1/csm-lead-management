@@ -1,6 +1,6 @@
-import { getAllContacts } from '@/lib/data/contacts'
-import ContactsTable from '@/components/contacts/contacts-table'
-import Header from '@/components/layout/header'
+import { getAllContacts } from '@/backend/data/contacts'
+import ContactsTable from '@/frontend/components/contacts/contacts-table'
+import Header from '@/frontend/components/layout/header'
 
 export const metadata = {
   title: 'Semua Kontak — NexLead',

@@ -2,7 +2,7 @@
 
 import { Search, Plus, Phone, FileText, X } from 'lucide-react'
 import { useState, useRef, useEffect } from 'react'
-import { createClient } from '@/lib/supabase/client'
+import { createClient } from '@/backend/supabase/client'
 import { useRouter, usePathname } from 'next/navigation'
 
 interface SearchResult {

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
+import { createClient } from '@/backend/supabase/client'
 import { Loader2 } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 

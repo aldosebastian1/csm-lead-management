@@ -5,9 +5,9 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { X, Loader2 } from 'lucide-react'
-import { addLead } from '@/lib/actions/kanban'
-import { useToast } from '@/components/ui/toast-provider'
-import type { KanbanStage, KanbanPipeline } from '@/lib/data/kanban'
+import { addLead } from '@/backend/actions/kanban'
+import { useToast } from '@/frontend/components/ui/toast-provider'
+import type { KanbanStage, KanbanPipeline } from '@/backend/data/kanban'
 
 const schema = z.object({
   nama:          z.string().min(2, 'Nama minimal 2 karakter'),

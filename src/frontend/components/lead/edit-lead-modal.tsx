@@ -5,9 +5,9 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { X, Loader2 } from 'lucide-react'
-import { updateDeal } from '@/lib/actions/lead'
-import { useToast } from '@/components/ui/toast-provider'
-import type { KanbanDeal } from '@/lib/data/kanban'
+import { updateDeal } from '@/backend/actions/lead'
+import { useToast } from '@/frontend/components/ui/toast-provider'
+import type { KanbanDeal } from '@/backend/data/kanban'
 
 const schema = z.object({
   title:               z.string().min(2, 'Judul minimal 2 karakter'),
