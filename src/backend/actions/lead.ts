@@ -105,3 +105,33 @@ export async function closeDeal(
   revalidatePath('/dashboard')
   return { success: true }
 }
+
+// ─── Delete Deal ────────────────────────────────────────────
+export async function deleteDeal(dealId: string, pipelineSlug: string) {
+  const supabase = await createClient()
+
+  // Due to ON DELETE CASCADE on deals -> activities, this will also delete activities
+  const { error } = await supabase.from('deals').delete().eq('id', dealId)
+
+  if (error) return { success: false, error: error.message }
+
+  revalidatePath(`/pipeline/${pipelineSlug}`)
+  revalidatePath('/dashboard')
+  revalidatePath('/contacts')
+  
+  return { success: true }
+}
+
+// ─── Delete Activity ────────────────────────────────────────
+export async function deleteActivity(activityId: string, pipelineSlug: string) {
+  const supabase = await createClient()
+
+  const { error } = await supabase.from('activities').delete().eq('id', activityId)
+
+  if (error) return { success: false, error: error.message }
+
+  revalidatePath(`/pipeline/${pipelineSlug}`)
+  revalidatePath('/dashboard')
+  
+  return { success: true }
+}
