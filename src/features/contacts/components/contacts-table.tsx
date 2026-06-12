@@ -1,8 +1,10 @@
 'use client'
 
 import { useState, useMemo, useEffect } from 'react'
-import { MessageCircle, ChevronUp, ChevronDown, ChevronsUpDown } from 'lucide-react'
+import { MessageCircle, ChevronUp, ChevronDown, ChevronsUpDown, Edit2 } from 'lucide-react'
 import type { ContactRow, ContactDeal } from '@/features/contacts/data'
+import EditContactDialog from './edit-contact-dialog'
+import { useToast } from '@/components/ui/toast-provider'
 
 // ─── Helpers ──────────────────────────────────────────────────
 function formatIDR(v: number) {
@@ -143,6 +145,8 @@ export default function ContactsTable({ contacts }: { contacts: ContactRow[] }) 
   const [sortKey,  setSortKey]  = useState<SortKey>('created_at')
   const [sortDir,  setSortDir]  = useState<SortDir>('desc')
   const [page,     setPage]     = useState(0)
+  const [editingContact, setEditingContact] = useState<ContactRow | null>(null)
+  const { toast } = useToast()
   const PAGE_SIZE = 25
 
   // Restore Save View
@@ -357,6 +361,13 @@ export default function ContactsTable({ contacts }: { contacts: ContactRow[] }) 
 
                 {/* Actions */}
                 <div className="px-4 flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <button
+                    onClick={() => setEditingContact(contact)}
+                    title="Edit Kontak"
+                    className="w-[26px] h-[26px] rounded-[3px] flex items-center justify-center transition-colors text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]"
+                  >
+                    <Edit2 size={13} />
+                  </button>
                   <a
                     href={`https://wa.me/${waPhone}`}
                     target="_blank"
@@ -408,6 +419,19 @@ export default function ContactsTable({ contacts }: { contacts: ContactRow[] }) 
             </button>
           </div>
         </div>
+      )}
+
+      {/* Edit Modal */}
+      {editingContact && (
+        <EditContactDialog
+          contact={editingContact}
+          open={!!editingContact}
+          onClose={() => setEditingContact(null)}
+          onSuccess={() => {
+            setEditingContact(null)
+            toast('Kontak berhasil diperbarui', 'success')
+          }}
+        />
       )}
     </div>
   )
