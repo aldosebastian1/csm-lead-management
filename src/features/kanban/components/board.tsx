@@ -5,6 +5,7 @@ import {
   DndContext, DragOverlay, PointerSensor, useSensor, useSensors,
   type DragStartEvent, type DragEndEvent,
 } from '@dnd-kit/core'
+import confetti from 'canvas-confetti'
 import { moveDeal } from '@/features/kanban/actions'
 import type { KanbanData, KanbanDeal } from '@/features/kanban/data'
 import KanbanColumn from './column'
@@ -71,8 +72,22 @@ export default function KanbanBoard({ data, pipelineSlug }: KanbanBoardProps) {
       if (!res.success) {
         setDealsByStage(data.dealsByStage)
         toast(res.error ?? 'Gagal memindah prospek', 'error')
-      } else if (res.crossSold) {
-        toast('🎉 Prospek Cross-Sell Otomatis Dibuat ke Agensi Web!', 'success')
+      } else {
+        // Tembakkan konfeti jika ini adalah stage terakhir ("Closed Won")
+        const isLastStage = stages[stages.length - 1].id === newStageId
+        if (isLastStage) {
+          confetti({
+            particleCount: 150,
+            spread: 80,
+            origin: { y: 0.6 },
+            colors: [pipeline.color, '#FFFFFF', '#FFD700']
+          })
+          toast('🎉 Deal Berhasil Ditutup!', 'success')
+        }
+
+        if (res.crossSold) {
+          toast('🔥 Prospek Cross-Sell Otomatis Dibuat ke Agensi Web!', 'success')
+        }
       }
     } catch {
       setDealsByStage(data.dealsByStage)
