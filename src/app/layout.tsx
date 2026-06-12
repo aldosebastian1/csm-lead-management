@@ -1,10 +1,11 @@
 import type { Metadata } from 'next'
-import { Inter, Geist_Mono } from 'next/font/google'
+import { Plus_Jakarta_Sans, Geist_Mono } from 'next/font/google'
 import './globals.css'
 import { ToastProvider } from '@/components/ui/toast-provider'
+import { ThemeProvider } from '@/components/theme-provider'
 
-const inter = Inter({
-  variable: '--font-inter',
+const jakarta = Plus_Jakarta_Sans({
+  variable: '--font-sans',
   subsets: ['latin'],
   display: 'swap',
 })
@@ -39,12 +40,20 @@ export default function RootLayout({
   return (
     <html
       lang="id"
-      className={`${inter.variable} ${geistMono.variable} h-full`}
+      className={`${jakarta.variable} ${geistMono.variable} h-full`}
+      suppressHydrationWarning
     >
-      <body className="h-full antialiased">
-        <ToastProvider>
-          {children}
-        </ToastProvider>
+      <body className="h-full antialiased font-sans">
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="dark"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <ToastProvider>
+            {children}
+          </ToastProvider>
+        </ThemeProvider>
       </body>
     </html>
   )
