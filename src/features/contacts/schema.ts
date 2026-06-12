@@ -13,7 +13,7 @@ export const contactSchema = z.object({
     .optional()
     .or(z.literal('')), // Bisa kosong
   alamat: z.string().max(500, 'Alamat terlalu panjang').optional().or(z.literal('')),
-  is_business_owner: z.boolean().default(false),
+  is_business_owner: z.boolean(),
   business_name: z.string().max(100, 'Nama perusahaan terlalu panjang').optional().or(z.literal('')),
 })
 
