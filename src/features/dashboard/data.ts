@@ -65,6 +65,7 @@ async function getDashboardMetrics(): Promise<DashboardMetrics> {
     .from('deals')
     .select(`
       id,
+      created_at,
       stage:stages(sla_hours),
       activities(created_at)
     `)
@@ -80,7 +81,7 @@ async function getDashboardMetrics(): Promise<DashboardMetrics> {
       const lastActivity = activities?.length > 0
         ? new Date(Math.max(...activities.map(a => new Date(a.created_at).getTime())))
         : null
-      const referenceDate = lastActivity || new Date(now)
+      const referenceDate = lastActivity || new Date(deal.created_at)
       const hoursSince = (now.getTime() - referenceDate.getTime()) / 1000 / 3600
       if (hoursSince > stage.sla_hours) slaBreached++
     }
