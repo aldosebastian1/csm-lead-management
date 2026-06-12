@@ -1,5 +1,6 @@
 import { getAllContacts } from '@/features/contacts/data'
 import ContactsTable from '@/features/contacts/components/contacts-table'
+import ContactDialog from '@/features/contacts/components/contact-dialog'
 import Header from '@/components/layout/header'
 
 export const metadata = {
@@ -12,7 +13,8 @@ export default async function ContactsPage() {
 
   return (
     <div className="flex flex-col min-h-screen">
-      <Header title="Semua Kontak" />
+      <Header title="Semua Kontak" showAddButton />
+      <ContactDialog />
 
       {/* Stats bar */}
       <div
