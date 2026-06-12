@@ -4,28 +4,49 @@ import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { Loader2 } from 'lucide-react'
 import { useRouter } from 'next/navigation'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { z } from 'zod'
+
+// 1. Zod Schema untuk Keamanan Klien
+const loginSchema = z.object({
+  email: z.string().min(1, 'Email wajib diisi').email('Format email tidak valid'),
+  password: z.string().min(6, 'Password minimal 6 karakter'),
+})
+
+type LoginFormValues = z.infer<typeof loginSchema>
 
 export default function LoginPage() {
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [serverError, setServerError] = useState<string | null>(null)
   
   const router = useRouter()
   const supabase = createClient()
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault()
+  // 2. React Hook Form Integration
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<LoginFormValues>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: {
+      email: '',
+      password: '',
+    },
+  })
+
+  async function onSubmit(data: LoginFormValues) {
     setLoading(true)
-    setError(null)
+    setServerError(null)
 
     const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
+      email: data.email,
+      password: data.password,
     })
 
     if (error) {
-      setError('Email atau password salah.')
+      setServerError('Akses Ditolak: Email atau password salah.')
       setLoading(false)
     } else {
       router.push('/dashboard')
@@ -34,21 +55,23 @@ export default function LoginPage() {
 
   return (
     <div
-      className="min-h-screen flex items-center justify-center"
+      className="min-h-screen flex items-center justify-center p-4"
       style={{ backgroundColor: 'var(--bg-root)' }}
     >
-      {/* Login Card */}
+      {/* Login Card (menggunakan var(--radius) yang lebih rounded) */}
       <div
-        className="w-[360px] rounded-lg p-[32px] flex flex-col relative"
+        className="w-full max-w-[360px] p-[32px] flex flex-col relative"
         style={{
           backgroundColor: 'var(--bg-page)',
           border: '1px solid var(--border-card)',
+          borderRadius: 'calc(var(--radius) * 1.5)', // Extra rounded untuk efek friendly
+          boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)',
         }}
       >
         {/* Wordmark */}
-        <div className="mb-[28px] text-left">
+        <div className="mb-[28px] text-center md:text-left">
           <h1
-            className="text-[18px] font-semibold tracking-tight mb-2"
+            className="text-[20px] font-semibold tracking-tight mb-2"
             style={{ color: 'var(--text-primary)' }}
           >
             NexLead
@@ -60,94 +83,102 @@ export default function LoginPage() {
 
         {/* Heading */}
         <h2
-          className="text-[14px] font-medium mb-[20px]"
+          className="text-[14px] font-medium mb-[20px] text-center md:text-left"
           style={{ color: 'var(--text-secondary)' }}
         >
           Masuk ke akun Anda
         </h2>
 
-        <form onSubmit={handleSubmit} className="flex flex-col space-y-[16px]">
+        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col space-y-[16px]">
           {/* Email field */}
           <div>
-            <label
-              htmlFor="email"
-              className="label-section block mb-[5px]"
-            >
+            <label htmlFor="email" className="label-section block mb-[5px]">
               Email
             </label>
             <input
               id="email"
               type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              {...register('email')}
               placeholder="nama@perusahaan.com"
-              required
-              className="w-full h-[38px] px-3 rounded-[5px] text-[13px] outline-none transition-colors duration-200"
+              className="w-full h-[40px] px-3 text-[13px] outline-none transition-colors duration-200"
               style={{
                 backgroundColor: 'var(--bg-sidebar)',
-                border: '1px solid var(--border-input)',
+                border: `1px solid ${errors.email ? 'var(--border-error)' : 'var(--border-input)'}`,
                 color: 'var(--text-primary)',
+                borderRadius: 'var(--radius)',
               }}
               onFocus={(e) => {
-                e.target.style.borderColor = 'var(--border-focus)'
+                if (!errors.email) e.target.style.borderColor = 'var(--border-focus)'
               }}
               onBlur={(e) => {
-                e.target.style.borderColor = 'var(--border-input)'
+                if (!errors.email) e.target.style.borderColor = 'var(--border-input)'
               }}
             />
+            {errors.email && (
+              <p className="text-[11px] mt-1.5" style={{ color: 'var(--danger)' }}>
+                {errors.email.message}
+              </p>
+            )}
           </div>
 
           {/* Password field */}
           <div>
-            <label
-              htmlFor="password"
-              className="label-section block mb-[5px]"
-            >
+            <label htmlFor="password" className="label-section block mb-[5px]">
               Password
             </label>
             <input
               id="password"
               type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              {...register('password')}
               placeholder="••••••••"
-              required
-              className="w-full h-[38px] px-3 rounded-[5px] text-[13px] outline-none transition-colors duration-200"
+              className="w-full h-[40px] px-3 text-[13px] outline-none transition-colors duration-200"
               style={{
                 backgroundColor: 'var(--bg-sidebar)',
-                border: '1px solid var(--border-input)',
+                border: `1px solid ${errors.password ? 'var(--border-error)' : 'var(--border-input)'}`,
                 color: 'var(--text-primary)',
+                borderRadius: 'var(--radius)',
               }}
               onFocus={(e) => {
-                e.target.style.borderColor = 'var(--border-focus)'
+                if (!errors.password) e.target.style.borderColor = 'var(--border-focus)'
               }}
               onBlur={(e) => {
-                e.target.style.borderColor = 'var(--border-input)'
+                if (!errors.password) e.target.style.borderColor = 'var(--border-input)'
               }}
             />
+            {errors.password && (
+              <p className="text-[11px] mt-1.5" style={{ color: 'var(--danger)' }}>
+                {errors.password.message}
+              </p>
+            )}
           </div>
 
-          {/* Error */}
-          {error && (
-            <p className="text-[12px]" style={{ color: 'var(--danger)' }}>
-              {error}
-            </p>
+          {/* Server Error */}
+          {serverError && (
+            <div 
+              className="p-2.5 rounded flex items-center gap-2" 
+              style={{ backgroundColor: 'var(--danger-bg)', border: '1px solid var(--danger-border)' }}
+            >
+              <p className="text-[11px] font-medium" style={{ color: 'var(--danger)' }}>
+                {serverError}
+              </p>
+            </div>
           )}
 
           {/* Submit button */}
           <button
             type="submit"
-            disabled={loading || !email || !password}
-            className="w-full h-[38px] rounded-[5px] text-[13px] font-medium mt-[10px] transition-colors duration-200 disabled:opacity-20 hover:bg-[#E5E5E5] disabled:hover:bg-[var(--text-primary)] flex items-center justify-center"
+            disabled={loading}
+            className="w-full h-[40px] text-[13px] font-medium mt-[10px] transition-colors duration-200 disabled:opacity-50 flex items-center justify-center hover:opacity-90"
             style={{
-              backgroundColor: loading ? 'var(--text-secondary)' : 'var(--text-primary)',
+              backgroundColor: 'var(--text-primary)',
               color: 'var(--text-inverted)',
+              borderRadius: 'var(--radius)',
             }}
           >
             {loading ? (
               <span className="flex items-center justify-center gap-2">
-                <Loader2 size={13} className="animate-spin" />
-                Memverifikasi...
+                <Loader2 size={14} className="animate-spin" />
+                Membuka Brankas...
               </span>
             ) : (
               'Masuk'
@@ -161,11 +192,10 @@ export default function LoginPage() {
           style={{ borderTop: '1px solid var(--border-card)' }}
         >
           <p className="text-[10px]" style={{ color: 'var(--text-inactive)' }}>
-            © 2026 NexLead
+            © 2026 NexLead Security Framework
           </p>
         </div>
       </div>
     </div>
   )
 }
-
