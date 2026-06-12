@@ -4,7 +4,7 @@ Dokumen ini berfungsi sebagai pencatat status (Log) untuk seluruh temuan *bug*, 
 Setiap temuan akan diselesaikan berdasarkan Fase Perbaikan dari *Master Plan*.
 
 ## 🔴 Kritis (Mematikan Fungsi Utama)
-- `[ ]` **(Fase 1)** **Sistem Auth Hantu**: *User* yang *Sign Up* / *Login* dari Supabase Auth tidak tersinkronisasi dengan `public.auth_users`. Akibatnya, RLS memblokir *user* tersebut dari membaca atau mengubah *pipeline*, *deals*, dan kontak apa pun (Status: *Dalam Proses Perbaikan*).
+- `[x]` **(Fase 1)** **Sistem Auth Hantu**: *User* yang *Sign Up* / *Login* dari Supabase Auth tidak tersinkronisasi dengan `public.auth_users`. Akibatnya, RLS memblokir *user* tersebut dari membaca atau mengubah *pipeline*, *deals*, dan kontak apa pun (Status: *Selesai Diperbaiki* - Trigger SQL telah disediakan di `supabase/3_auth_trigger.sql`).
 
 ## 🟠 Tinggi (Merusak Alur Kerja)
 - `[x]` **(Fase 2)** **Fatal Crash di Kanban**: Fungsi *Server Action* `moveDeal` di `kanban.ts` menggunakan `throw new Error` alih-alih mengembalikan status. Jika terjadi gangguan jaringan, ini akan membuat seluruh halaman *Client* *crash* (Layar putih). (Status: *Selesai Diperbaiki*)

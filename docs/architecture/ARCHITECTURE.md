@@ -734,64 +734,33 @@ CREATE POLICY contacts_user_access
 
 ## Component Architecture
 
-### Page Structure
+### Feature-Driven Structure (FSD)
 
-```
-app/
-├── (auth)/
-│   ├── login/
-│   │   └── page.tsx          # Login page
-│   └── callback/
-│       └── route.ts          # Magic link callback
-│
-├── (dashboard)/
-│   ├── layout.tsx            # Main layout (header, sidebar)
-│   ├── page.tsx              # Dashboard (home)
-│   ├── pipeline/
-│   │   └── [id]/
-│   │       └── page.tsx      # Pipeline Kanban view
-│   ├── leads/
-│   │   ├── page.tsx          # Leads list/table view
-│   │   └── [id]/
-│   │       └── page.tsx      # Lead detail view
-│   └── settings/
-│       └── page.tsx          # Settings (Phase 2)
-│
-└── api/                       # Route handlers (if needed)
-    └── webhooks/
-        └── route.ts          # Webhook receiver
+Sistem ini menggunakan arsitektur berbasis fitur untuk memisahkan domain logika bisnis agar sangat *scalable*.
+
+```text
+src/
+├── app/                  # Route & UI Halaman Utama (Next.js App Router)
+├── components/           # Komponen Shared/Reusable
+│   ├── layout/           # Sidebar, Header, App Shell
+│   └── ui/               # Shadcn components (button, dialog, input, dsb)
+├── features/             # Logika Bisnis (dikelompokkan per fitur)
+│   ├── auth/             # Aksi dan UI terkait Autentikasi
+│   ├── contacts/         # Manajemen Kontak dan Tabel Data
+│   ├── dashboard/        # Analitik & Metrik Dashboard
+│   ├── kanban/           # Komponen Board, Card, dan logika Drag-Drop
+│   └── leads/            # Detail Lead, Modal Edit, & Cross-Selling
+├── lib/                  # Utilitas Global
+│   ├── supabase/         # Instansiasi Klien & Server Database
+│   └── utils.ts          # Utilitas styling (cn, clsx)
+└── types/                # Definisi Tipe Global TypeScript
 ```
 
-### Component Hierarchy
+### Aturan Boundary (Batas Modul)
 
-```
-Layout
-├── Header
-│   ├── Logo
-│   ├── Navigation
-│   └── UserMenu
-├── Sidebar
-│   ├── PipelineList
-│   ├── AnalyticsLinks
-│   └── SettingsLink
-└── MainContent
-    ├── Dashboard
-    │   ├── MetricsCards
-    │   ├── PipelineTabs
-    │   │   ├── KanbanBoard (Automotive)
-    │   │   └── KanbanBoard (Agency)
-    │   └── RecentActivityFeed
-    │
-    └── DetailView (modal/side panel)
-        ├── ContactInfo
-        ├── ActivityTimeline
-        │   └── ActivityItem (repeating)
-        ├── AddActivityForm
-        └── QuickActions
-            ├── WhatsApp button
-            ├── Call button
-            └── Email button
-```
+- **Self-Contained Features**: Folder di dalam `features/` mewakili fitur independen. Komponen di dalam `features/kanban/` **tidak boleh** mengimpor komponen dari `features/leads/` secara langsung.
+- **Shared Components**: Jika sebuah komponen UI digunakan oleh lebih dari satu fitur (seperti Form Modal), komponen tersebut harus dipindahkan ke `src/components/ui`.
+- **Server Actions Colocation**: File `actions.ts` untuk backend database diletakkan berdampingan dengan komponen klien di dalam masing-masing folder fitur, membuat pengelolaan end-to-end menjadi sangat cepat.
 
 ---
 
