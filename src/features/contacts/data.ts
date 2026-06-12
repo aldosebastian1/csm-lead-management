@@ -19,6 +19,9 @@ export interface ContactRow {
   nama:          string
   phone:         string
   email:         string | null
+  alamat:        string | null
+  is_business_owner: boolean | null
+  business_name: string | null
   created_at:    string
   deals:         ContactDeal[]
   active_deals:  number
@@ -32,7 +35,7 @@ export async function getAllContacts(): Promise<ContactRow[]> {
   const [contactsRes, dealsRes] = await Promise.all([
     supabase
       .from('contacts')
-      .select('id, nama, phone, email, created_at')
+      .select('id, nama, phone, email, alamat, is_business_owner, business_name, created_at')
       .order('created_at', { ascending: false }),
     supabase
       .from('deals_full')
@@ -73,6 +76,9 @@ export async function getAllContacts(): Promise<ContactRow[]> {
       nama:         c.nama,
       phone:        c.phone,
       email:        c.email,
+      alamat:       c.alamat,
+      is_business_owner: c.is_business_owner,
+      business_name: c.business_name,
       created_at:   c.created_at,
       deals:        contactDeals,
       active_deals: activeDeals.length,
