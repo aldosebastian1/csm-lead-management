@@ -1,9 +1,9 @@
 'use server'
 
-import { createClient } from '@/backend/supabase/server'
+import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
-import { processInternalCrossSell } from '@/backend/actions/cross-sell'
+import { processInternalCrossSell } from '@/features/leads/cross-sell'
 
 // ─── Add Activity ──────────────────────────────────────────
 export type AddActivityInput = {

@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
-import { createClient } from '@/backend/supabase/server'
-import AppShell from '@/frontend/components/layout/app-shell'
+import { createClient } from '@/lib/supabase/server'
+import AppShell from '@/components/layout/app-shell'
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient()

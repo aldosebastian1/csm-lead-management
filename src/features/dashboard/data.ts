@@ -1,6 +1,6 @@
 'use server'
 
-import { createClient } from '@/backend/supabase/server'
+import { createClient } from '@/lib/supabase/server'
 
 export interface DashboardMetrics {
   totalLeads: number

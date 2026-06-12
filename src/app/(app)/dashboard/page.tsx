@@ -1,6 +1,6 @@
 import { Suspense } from 'react'
-import { getDashboardMetrics, getPipelineSummaries, getRecentLeads } from '@/backend/data/dashboard'
-import Header from '@/frontend/components/layout/header'
+import { getDashboardMetrics, getPipelineSummaries, getRecentLeads } from '@/features/dashboard/data'
+import Header from '@/components/layout/header'
 
 // ─── Formatters ──────────────────────────────────────────────
 function formatIDR(value: number): string {

@@ -1,4 +1,4 @@
-import { createClient } from '@/backend/supabase/server'
+import { createClient } from '@/lib/supabase/server'
 
 /**
  * Otomatisasi Internal: Memproses Cross-Sell dari Otomotif ke Agensi Web

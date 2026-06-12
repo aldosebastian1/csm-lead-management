@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation'
-import { getKanbanData } from '@/backend/data/kanban'
-import KanbanBoard from '@/frontend/components/kanban/board'
-import Header from '@/frontend/components/layout/header'
+import { getKanbanData } from '@/features/kanban/data'
+import KanbanBoard from '@/features/kanban/components/board'
+import Header from '@/components/layout/header'
 
 interface PageProps {
   params: Promise<{ pipeline: string }>

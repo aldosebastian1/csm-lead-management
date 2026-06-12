@@ -1,7 +1,7 @@
 'use client'
 
 import { useDroppable } from '@dnd-kit/core'
-import type { KanbanStage, KanbanDeal } from '@/backend/data/kanban'
+import type { KanbanStage, KanbanDeal } from '@/features/kanban/data'
 import KanbanCard from './card'
 import { Plus } from 'lucide-react'
 

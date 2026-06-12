@@ -2,7 +2,7 @@
 
 import { useState, useMemo, useEffect } from 'react'
 import { MessageCircle, ChevronUp, ChevronDown, ChevronsUpDown } from 'lucide-react'
-import type { ContactRow, ContactDeal } from '@/backend/data/contacts'
+import type { ContactRow, ContactDeal } from '@/features/contacts/data'
 
 // ─── Helpers ──────────────────────────────────────────────────
 function formatIDR(v: number) {

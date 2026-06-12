@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { Inter, Geist_Mono } from 'next/font/google'
 import './globals.css'
-import { ToastProvider } from '@/frontend/components/ui/toast-provider'
+import { ToastProvider } from '@/components/ui/toast-provider'
 
 const inter = Inter({
   variable: '--font-inter',

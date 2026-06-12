@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import Sidebar from '@/frontend/components/layout/sidebar'
+import Sidebar from '@/components/layout/sidebar'
 import { Menu, Bell, Home, Kanban, Users, User } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'

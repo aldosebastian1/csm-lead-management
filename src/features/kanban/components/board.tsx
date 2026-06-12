@@ -5,14 +5,14 @@ import {
   DndContext, DragOverlay, PointerSensor, useSensor, useSensors,
   type DragStartEvent, type DragEndEvent,
 } from '@dnd-kit/core'
-import { moveDeal } from '@/backend/actions/kanban'
-import type { KanbanData, KanbanDeal } from '@/backend/data/kanban'
+import { moveDeal } from '@/features/kanban/actions'
+import type { KanbanData, KanbanDeal } from '@/features/kanban/data'
 import KanbanColumn from './column'
 import KanbanCard from './card'
 import AddLeadModal from './add-lead-modal'
-import LeadDetailPanel from '@/frontend/components/lead/detail-panel'
-import EditLeadModal from '@/frontend/components/lead/edit-lead-modal'
-import { useToast } from '@/frontend/components/ui/toast-provider'
+import LeadDetailPanel from '@/features/leads/components/detail-panel'
+import EditLeadModal from '@/features/leads/components/edit-lead-modal'
+import { useToast } from '@/components/ui/toast-provider'
 
 interface ContactForEdit {
   id:    string

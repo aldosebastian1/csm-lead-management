@@ -1,5 +1,5 @@
-import Header from '@/frontend/components/layout/header'
-import { createClient } from '@/backend/supabase/server'
+import Header from '@/components/layout/header'
+import { createClient } from '@/lib/supabase/server'
 import { User } from 'lucide-react'
 
 export default async function SettingsPage() {

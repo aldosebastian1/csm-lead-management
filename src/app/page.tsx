@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation'
-import { createClient } from '@/backend/supabase/server'
+import { createClient } from '@/lib/supabase/server'
 
 export default async function RootPage() {
   const supabase = await createClient()

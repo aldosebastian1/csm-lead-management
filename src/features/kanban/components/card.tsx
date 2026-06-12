@@ -2,7 +2,7 @@
 
 import { useDraggable } from '@dnd-kit/core'
 import { CSS } from '@dnd-kit/utilities'
-import type { KanbanDeal } from '@/backend/data/kanban'
+import type { KanbanDeal } from '@/features/kanban/data'
 
 interface KanbanCardProps {
   deal: KanbanDeal

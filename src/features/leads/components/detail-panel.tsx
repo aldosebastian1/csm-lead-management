@@ -1,10 +1,10 @@
 'use client'
 
 import { useState, useEffect, useCallback, useTransition } from 'react'
-import { createClient } from '@/backend/supabase/client'
-import { addActivity, closeDeal, deleteDeal, deleteActivity } from '@/backend/actions/lead'
-import { useToast } from '@/frontend/components/ui/toast-provider'
-import type { KanbanDeal } from '@/backend/data/kanban'
+import { createClient } from '@/lib/supabase/client'
+import { addActivity, closeDeal, deleteDeal, deleteActivity } from '@/features/leads/actions'
+import { useToast } from '@/components/ui/toast-provider'
+import type { KanbanDeal } from '@/features/kanban/data'
 import {
   X, Phone, Mail, MessageCircle, Users, FileText, MessageSquare,
   CheckCircle2, XCircle, Loader2, Trash2
