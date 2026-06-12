@@ -3,6 +3,7 @@
 import { createClient } from '@/backend/supabase/server'
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
+import { processInternalCrossSell } from '@/backend/actions/cross-sell'
 
 // ─── Add Activity ──────────────────────────────────────────
 export type AddActivityInput = {
@@ -26,9 +27,7 @@ export async function addActivity(input: AddActivityInput, pipelineSlug: string)
 
   if (!parsed.success) return { success: false, error: 'Invalid input' }
 
-  const { data: authUser } = await supabase
-    .from('auth_users').select('id').single()
-
+  const { data: { user: authUser } } = await supabase.auth.getUser()
   if (!authUser) return { success: false, error: 'User tidak ditemukan' }
 
   const { error } = await supabase
@@ -101,9 +100,15 @@ export async function closeDeal(
 
   if (error) return { success: false, error: error.message }
 
+  // Coba proses cross-sell jika isWon = true
+  let crossSellResult = { crossSold: false }
+  if (isWon) {
+    crossSellResult = await processInternalCrossSell(dealId)
+  }
+
   revalidatePath(`/pipeline/${pipelineSlug}`)
   revalidatePath('/dashboard')
-  return { success: true }
+  return { success: true, crossSold: crossSellResult.crossSold }
 }
 
 // ─── Delete Deal ────────────────────────────────────────────

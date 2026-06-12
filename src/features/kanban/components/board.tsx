@@ -71,6 +71,8 @@ export default function KanbanBoard({ data, pipelineSlug }: KanbanBoardProps) {
       if (!res.success) {
         setDealsByStage(data.dealsByStage)
         toast(res.error ?? 'Gagal memindah prospek', 'error')
+      } else if (res.crossSold) {
+        toast('🎉 Prospek Cross-Sell Otomatis Dibuat ke Agensi Web!', 'success')
       }
     } catch {
       setDealsByStage(data.dealsByStage)

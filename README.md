@@ -15,10 +15,10 @@ NexLead is a unified customer relationship management (CRM) system designed to m
 
 The project is thoroughly documented. Please refer to the following guides for detailed information:
 
-1. **[PRD (Product Requirements Document)](./PRD.md):** Project vision, requirements, user stories, and acceptance criteria.
-2. **[Architecture Document](./ARCHITECTURE.md):** System design, data flow, component hierarchy, and technology stack.
-3. **[Database Documentation](./DATABASE_DOCUMENTATION.md):** Table schemas, relationships, RLS policies, and JSONB queries.
-4. **[Deployment Guide](./DEPLOYMENT.md):** Instructions for setting up Supabase, Vercel, and local development.
+1. **[PRD (Product Requirements Document)](./docs/architecture/PRD.md):** Project vision, requirements, user stories, and acceptance criteria.
+2. **[Architecture Document](./docs/architecture/ARCHITECTURE.md):** System design, data flow, component hierarchy, and technology stack.
+3. **[Database Documentation](./docs/database/DATABASE_DOCUMENTATION.md):** Table schemas, relationships, RLS policies, and JSONB queries.
+4. **[Deployment Guide](./docs/architecture/DEPLOYMENT.md):** Instructions for setting up Supabase, Vercel, and local development.
 
 ## 🛠️ Technology Stack
 

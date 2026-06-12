@@ -8,6 +8,8 @@ import { X, Loader2 } from 'lucide-react'
 import { addLead } from '@/backend/actions/kanban'
 import { useToast } from '@/frontend/components/ui/toast-provider'
 import type { KanbanStage, KanbanPipeline } from '@/backend/data/kanban'
+import { createClient } from '@/backend/supabase/client'
+import { useEffect } from 'react'
 
 const schema = z.object({
   nama:          z.string().min(2, 'Nama minimal 2 karakter'),
@@ -49,10 +51,33 @@ export default function AddLeadModal({ pipeline, stages, pipelineSlug, onClose }
   const firstStage = stages[0]
   const otomotif = isOtomotif(pipeline)
 
-  const { register, handleSubmit, formState: { errors } } = useForm({
+  const { register, handleSubmit, formState: { errors }, watch, setValue } = useForm({
     resolver: zodResolver(schema),
-    defaultValues: { value: 0 },
+    defaultValues: { value: 0, phone: '' },
   })
+
+  const phoneVal = watch('phone')
+  const [phoneWarning, setPhoneWarning] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!phoneVal || phoneVal.length < 8) {
+      setPhoneWarning(null)
+      return
+    }
+    let cancelled = false
+    const checkDuplicate = async () => {
+      const supabase = createClient()
+      const { data } = await supabase.from('contacts').select('id, nama').eq('phone', phoneVal).maybeSingle()
+      if (cancelled) return
+      if (data) {
+        setPhoneWarning(`⚠️ Kontak sudah ada: ${data.nama} (Akan digabungkan)`)
+      } else {
+        setPhoneWarning(null)
+      }
+    }
+    const timer = setTimeout(checkDuplicate, 500)
+    return () => { cancelled = true; clearTimeout(timer) }
+  }, [phoneVal])
 
   function onSubmit(raw: unknown) {
     const data = raw as FormData
@@ -126,10 +151,21 @@ export default function AddLeadModal({ pipeline, stages, pipelineSlug, onClose }
                   <label className="text-[10px] tracking-[0.08em] font-medium text-[var(--text-muted)] uppercase">Nomor WhatsApp *</label>
                   <input
                     {...register('phone')}
-                    placeholder="08123456789"
+                    onChange={(e) => {
+                      let val = e.target.value
+                      if (val.startsWith('0')) val = '+62' + val.slice(1)
+                      val = val.replace(/[^\d+]/g, '')
+                      e.target.value = val
+                      register('phone').onChange(e)
+                    }}
+                    placeholder="+628123456789"
                     className="h-[34px] w-full bg-[var(--bg-sidebar)] border border-[var(--border-subtle)] rounded-[5px] px-3 font-mono text-[13px] text-[var(--text-primary)] focus:border-[var(--border-default)] transition-colors outline-none"
                   />
-                  {errors.phone && <p className="text-[10px] text-[var(--danger)] font-medium">{errors.phone.message}</p>}
+                  {errors.phone ? (
+                    <p className="text-[10px] text-[var(--danger)] font-medium">{errors.phone.message}</p>
+                  ) : phoneWarning ? (
+                    <p className="text-[10px] text-[var(--warning)] font-medium">{phoneWarning}</p>
+                  ) : null}
                 </div>
                 <div className="flex flex-col gap-1.5 w-1/2">
                   <div className="flex items-center gap-2">

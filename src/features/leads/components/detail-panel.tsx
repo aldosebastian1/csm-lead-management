@@ -278,6 +278,9 @@ export default function LeadDetailPanel({
       const res = await closeDeal(deal.id, isWon, pipelineSlug)
       if (res.success) {
         toast(isWon ? '🎉 Closed Won — deal berhasil ditutup!' : 'Deal ditutup sebagai Lost', isWon ? 'success' : 'info')
+        if (res.crossSold) {
+          setTimeout(() => toast('🤖 Prospek Cross-Sell Otomatis Dibuat ke Agensi Web!', 'success'), 600)
+        }
         onClose()
       } else {
         toast(res.error ?? 'Gagal menutup deal', 'error')

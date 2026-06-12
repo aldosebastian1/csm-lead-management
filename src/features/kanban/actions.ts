@@ -3,6 +3,7 @@
 import { createClient } from '@/backend/supabase/server'
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
+import { processInternalCrossSell } from '@/backend/actions/cross-sell'
 
 // ─── Move Deal (drag-and-drop) ──────────────────────────────
 export async function moveDeal(dealId: string, newStageId: string, pipelineSlug: string) {
@@ -15,10 +16,13 @@ export async function moveDeal(dealId: string, newStageId: string, pipelineSlug:
 
   if (error) return { success: false, error: error.message }
 
+  // Coba proses cross-sell (Otomatisasi Internal)
+  const crossSellResult = await processInternalCrossSell(dealId, newStageId)
+
   revalidatePath(`/pipeline/${pipelineSlug}`)
   revalidatePath('/dashboard')
   
-  return { success: true }
+  return { success: true, crossSold: crossSellResult.crossSold }
 }
 
 // ─── Add Lead Schema ────────────────────────────────────────
@@ -50,12 +54,8 @@ export async function addLead(input: AddLeadInput, pipelineSlug: string) {
   const data = parsed.data
   const supabase = await createClient()
 
-  // Get current user id from auth_users
-  const { data: authUser } = await supabase
-    .from('auth_users')
-    .select('id')
-    .single()
-
+  // Get current user id
+  const { data: { user: authUser } } = await supabase.auth.getUser()
   if (!authUser) return { success: false, error: 'User tidak ditemukan' }
 
   // Check if contact with same phone exists

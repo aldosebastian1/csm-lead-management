@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { MessageCircle, ChevronUp, ChevronDown, ChevronsUpDown } from 'lucide-react'
 import type { ContactRow, ContactDeal } from '@/backend/data/contacts'
 
@@ -144,6 +144,25 @@ export default function ContactsTable({ contacts }: { contacts: ContactRow[] }) 
   const [sortDir,  setSortDir]  = useState<SortDir>('desc')
   const [page,     setPage]     = useState(0)
   const PAGE_SIZE = 25
+
+  // Restore Save View
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('contacts_view_prefs')
+      if (saved) {
+        const p = JSON.parse(saved)
+        if (p.pipeline) setPipeline(p.pipeline)
+        if (p.status) setStatus(p.status)
+        if (p.sortKey) setSortKey(p.sortKey)
+        if (p.sortDir) setSortDir(p.sortDir)
+      }
+    } catch {}
+  }, [])
+
+  // Persist Save View
+  useEffect(() => {
+    localStorage.setItem('contacts_view_prefs', JSON.stringify({ pipeline, status, sortKey, sortDir }))
+  }, [pipeline, status, sortKey, sortDir])
 
   function handleSort(key: SortKey) {
     if (sortKey === key) setSortDir(d => d === 'asc' ? 'desc' : 'asc')

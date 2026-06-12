@@ -8,6 +8,8 @@ import { X, Loader2 } from 'lucide-react'
 import { updateDeal } from '@/backend/actions/lead'
 import { useToast } from '@/frontend/components/ui/toast-provider'
 import type { KanbanDeal } from '@/backend/data/kanban'
+import { createClient } from '@/backend/supabase/client'
+import { useEffect } from 'react'
 
 const schema = z.object({
   title:               z.string().min(2, 'Judul minimal 2 karakter'),
@@ -76,7 +78,7 @@ export default function EditLeadModal({
   const [serverError, setServerError] = useState<string | null>(null)
   const { toast } = useToast()
 
-  const { register, handleSubmit, formState: { errors } } = useForm({
+  const { register, handleSubmit, formState: { errors }, watch, setValue } = useForm({
     resolver: zodResolver(schema),
     defaultValues: {
       title:               deal.title,
@@ -89,6 +91,29 @@ export default function EditLeadModal({
       project_scope:       (deal.metadata?.project_scope as string) ?? '',
     },
   })
+
+  const phoneVal = watch('phone')
+  const [phoneWarning, setPhoneWarning] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!phoneVal || phoneVal === contact.phone || phoneVal.length < 8) {
+      setPhoneWarning(null)
+      return
+    }
+    let cancelled = false
+    const checkDuplicate = async () => {
+      const supabase = createClient()
+      const { data } = await supabase.from('contacts').select('id, nama').eq('phone', phoneVal).neq('id', contact.id).maybeSingle()
+      if (cancelled) return
+      if (data) {
+        setPhoneWarning(`⚠️ Nomor ini sudah dipakai oleh: ${data.nama}`)
+      } else {
+        setPhoneWarning(null)
+      }
+    }
+    const timer = setTimeout(checkDuplicate, 500)
+    return () => { cancelled = true; clearTimeout(timer) }
+  }, [phoneVal, contact.id, contact.phone])
 
   function onSubmit(raw: unknown) {
     const data = raw as FormData
@@ -153,8 +178,23 @@ export default function EditLeadModal({
               <div className="flex gap-4 w-full">
                 <div className="flex flex-col gap-1.5 w-1/2">
                   <label className="text-[10px] tracking-[0.08em] font-medium text-[var(--text-muted)] uppercase">Nomor WhatsApp *</label>
-                  <input {...register('phone')} className={`${inputCls} font-mono`} style={inputStyle(!!errors.phone)} />
-                  {errors.phone && <p className="text-[10px] text-[var(--danger)] font-medium">{errors.phone.message}</p>}
+                  <input
+                    {...register('phone')}
+                    onChange={(e) => {
+                      let val = e.target.value
+                      if (val.startsWith('0')) val = '+62' + val.slice(1)
+                      val = val.replace(/[^\d+]/g, '')
+                      e.target.value = val
+                      register('phone').onChange(e)
+                    }}
+                    className={`${inputCls} font-mono`}
+                    style={inputStyle(!!errors.phone)}
+                  />
+                  {errors.phone ? (
+                    <p className="text-[10px] text-[var(--danger)] font-medium">{errors.phone.message}</p>
+                  ) : phoneWarning ? (
+                    <p className="text-[10px] text-[var(--warning)] font-medium">{phoneWarning}</p>
+                  ) : null}
                 </div>
                 <div className="flex flex-col gap-1.5 w-1/2">
                   <div className="flex items-center gap-2">
